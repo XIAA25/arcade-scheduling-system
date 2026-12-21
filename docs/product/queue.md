@@ -256,6 +256,27 @@ player may jump ahead of someone on several joins.
 stopping just before the minimum keeps a low count. The minimum exists for mistakes; among friends the admin
 kick covers abuse.
 
+### Q-D14 — Queue screens (DECIDED 2026-12-21, implemented)
+
+The dashboard's home screen is the board ([ADR-008](../decisions/ADR-008-dashboard-stack-and-theming.md)):
+
+- **One card per activity that is on**, sorted by name (each player choosing their own order is Q-D6, later):
+  seats in use ("m/n"), who plays with the time played, who holds an offer with the time left, the waiting order.
+- **The player's own status at the top**: for example "Waiting #3 on maimai", "Playing wacca · 5:12".
+- **Buttons offer only what the player can do now**: Join, Leave the queue, Accept my turn, Skip, Done playing.
+  **Done asks for confirmation** (it ends the play and frees the seat); Leave does not (rejoining is possible).
+- **"Your turn" dialog** over the page while the player holds an offer: the time left, big Accept and Skip buttons,
+  and "You are playing wacca: accepting ends that play" when it is a cross-activity offer. The phone vibrates once
+  per offer where supported (Android), and the tab title flashes "Your turn!" (useful on a PC with the tab hidden).
+  Sound is later: browsers block it until the user has tapped the page.
+- **Fairness on screen**: each waiting player shows their cycles; "+N forgiven", catch-ups, turns skipped and
+  "Priority" appear as small badges only when they apply.
+- **Closed and paused**: a banner says the queues are closed (no session) or paused; actions are disabled; timers
+  stand still at the pause.
+- **The admin runs the evening from the same screen**: start and end the evening (ending asks for confirmation),
+  pause and resume. Managing activities and the per-queue admin actions are the next step.
+- **Polling**: every 2 seconds, also in a background tab, and right after every action.
+
 ## Carried over from v2 (CONFIRMED 2026-12-21)
 
 Source: v2 `docs/queue-system.md` and `app/services/queue_service.py`. All confirmed to stay. Turn offer,

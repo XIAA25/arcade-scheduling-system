@@ -82,16 +82,22 @@ Goes through **every feature** in real time (no test clock), with 181 checks:
 It keeps going after a failure and prints a summary. It takes about 6 minutes, ends any running session,
 restarts the backend container once, and leaves the stack resumed with no session running.
 
-### Dashboard end-to-end test
+### Dashboard end-to-end tests
 
 ```bash
 cd ass-dashboard && npm install && npx playwright install chromium   # once
 npm run e2e
 ```
 
-Drives the dashboard in a real browser (Chromium) against the running stack: login, registration, admin-only
-screens, logout, staying logged in after the access cookie expires, and the branding (name, colour, contrast,
-preview, logo, tab icon, phone-sized login screen). It restores the default branding at the end.
+Drive the dashboard in real browsers (Chromium) against the running stack:
+
+- **foundation:** login, registration, admin-only screens, logout, staying logged in after the access cookie
+  expires, and the branding (name, colour, contrast, preview, logo, tab icon, phone-sized login screen);
+- **queue:** three players and the admin through an evening: joining, the "your turn" dialog, accepting, Done,
+  skipping, the cooldown message, switching activity, fairness badges, pause, ending the evening.
+
+They are safe on an installation in use: they put back the branding they found and switch their activities off,
+and the queue test refuses to run while an evening is running.
 
 ## Documentation
 
