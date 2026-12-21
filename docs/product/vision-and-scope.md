@@ -49,7 +49,7 @@ in real home arcade sessions. That is exactly why it needs replacing. **DECIDED*
 | Idle game (Crystal Mine) | Mini-game that earned pulls | **Removed** | Very popular, but it pulled people into their phones instead of socialising | DECIDED |
 | Achievements | None | **Permanent** and **repeatable (per run)** achievements, plus **prestige** | Replaces the idle game. Pushes players to try other games, which spreads the queues | DECIDED (details OPEN) |
 | Dinner poll | Voting + ordering | Same. Improvements come later | — | DECIDED |
-| Registration | Username + password | Same, plus **opt-in to gacha / achievements** at registration | Not everyone wants the meta-game | DECIDED |
+| Registration | Username + password | Same, plus **one opt-in to the meta-game** (gacha and achievements together) at registration | Not everyone wants the meta-game | DECIDED |
 | Admin identity | Username `admin` (case-insensitive) | Role-based admin | Needed for other installations | PROPOSED |
 | Settings | Python constants in `config.py` | Admin-managed settings stored in the database, including UI customisation | G4 | DECIDED (list OPEN) |
 

@@ -90,7 +90,7 @@
 
 | # | Question | Status |
 |---|----------|--------|
-| AC1 | Can opt-in be changed after registration? | Open |
+| AC1 | Can the meta-game opt-in be changed after registration? | Open |
 | AC2 | What do opted-out players see? | Open |
 | AC3 | How is the first admin created on a fresh installation? | **Resolved 2026-12-21:** `ADMIN_USERNAME` / `ADMIN_PASSWORD` environment variables at startup |
 | AC4 | Admin as a role instead of username `admin` | Proposed |

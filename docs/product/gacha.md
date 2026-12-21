@@ -1,6 +1,6 @@
 # Gacha
 
-> Recorded: 2026-12-21 · Module: `asso-gacha` · Players opt in at registration.
+> Recorded: 2026-12-21 · Module: `asso-gacha` · Part of the meta-game: one opt-in at registration covers gacha and achievements.
 
 ## Purpose
 
