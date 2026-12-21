@@ -65,11 +65,12 @@ starts a fresh session (ending one that is running) and ends it when done.
 python e2e/deep_e2e.py
 ```
 
-Goes through **every feature** in real time (no test clock), with 145 checks:
+Goes through **every feature** in real time (no test clock), with 156 checks:
 - authentication and cookie flags;
 - activities;
 - sessions;
 - every queue action, seats and the activity switch;
+- the fair queue: forgiven cycles, friends arriving together, admin priority;
 - cooldown, cross-activity expiry, cycles and pause;
 - admin actions and switch-off;
 - the session end and history;

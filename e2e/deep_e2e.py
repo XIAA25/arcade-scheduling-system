@@ -195,7 +195,8 @@ def platform():
         "/api/activities/{activityId}/queue/done", "/api/queue/status", "/api/admin/queue/pause",
         "/api/admin/queue/resume", "/api/admin/activities/{activityId}/queue/kick/{userId}",
         "/api/admin/activities/{activityId}/queue/add/{userId}",
-        "/api/admin/activities/{activityId}/queue/set-playing/{userId}", "/api/admin/users",
+        "/api/admin/activities/{activityId}/queue/set-playing/{userId}",
+        "/api/admin/activities/{activityId}/queue/prioritize/{userId}", "/api/admin/users",
         "/api/admin/sessions/start", "/api/admin/sessions/end", "/api/sessions", "/api/sessions/current",
         "/api/sessions/{sessionId}",
     }
@@ -402,6 +403,52 @@ def queue_core(admin):
     check("the seat left behind goes to the next player", p1.username not in names(other["playing"]) and p3.username in names(other["offered"]), other)
     for activity in (a1, a2, b1):
         update_activity(admin, activity, enabled=False)
+
+
+def fair_queue(admin):
+    section("5b. Fair queue: fewest cycles first, forgiven cycles, admin priority")
+    fair = create_activity(admin, "fair", capacity=1)
+    ann, bob = player("fa"), player("fb")
+    # Ann and Bob take turns until each has 5 cycles. Someone is always waiting, so no cooldown starts.
+    ann.call("POST", q(fair, "join"))
+    ann.call("POST", q(fair, "accept"))
+    bob.call("POST", q(fair, "join"))
+    current, other = ann, bob
+    for _ in range(9):
+        current.call("POST", q(fair, "done"))
+        other.call("POST", q(fair, "accept"))
+        current.call("POST", q(fair, "join"))
+        current, other = other, current
+    view = queue_of(ann, fair)
+    counts = {entry["username"]: entry["cycles"] for entry in view["playing"] + view["waiting"]}
+    check("two players taking turns: 5 and 4 cycles, the one with 4 is on the seat",
+          counts == {ann.username: 5, bob.username: 4} and names(view["playing"]) == [bob.username], view)
+
+    first, second = player("ff1"), player("ff2")
+    view = first.call("POST", q(fair, "join")).body
+    check("a late arrival goes first, with the gap beyond 2 below the highest count (5) forgiven",
+          names(view["waiting"]) == [first.username, ann.username]
+          and view["waiting"][0]["cycles"] == 0 and view["waiting"][0]["forgivenCycles"] == 3
+          and view["waiting"][0]["catchUps"] == 1, view)
+    view = second.call("POST", q(fair, "join")).body
+    check("a friend arriving right after is forgiven the same and goes behind the first (order of arrival)",
+          names(view["waiting"]) == [first.username, second.username, ann.username]
+          and [entry["forgivenCycles"] for entry in view["waiting"]] == [3, 3, 0], view)
+    view = admin.call("POST", admin_q(fair, "prioritize", ann)).body
+    check("the admin prioritizes Ann: front of the waiting order, marked",
+          names(view["waiting"]) == [ann.username, first.username, second.username]
+          and [entry["prioritized"] for entry in view["waiting"]] == [True, False, False], view)
+    refused = admin.call("POST", admin_q(fair, "prioritize", bob))
+    check("a player on the seat cannot be prioritized",
+          refused.status == 409 and refused.body.get("detail") == "Only a waiting player can be prioritized", detail(refused))
+    forbidden = ann.call("POST", admin_q(fair, "prioritize", ann))
+    check("players cannot prioritize (403)", forbidden.status == 403, detail(forbidden))
+    view = bob.call("POST", q(fair, "done")).body
+    check("the prioritized player gets the next turn", names(view["offered"]) == [ann.username], view)
+    view = ann.call("POST", q(fair, "accept")).body
+    check("starting to play ends the priority",
+          names(view["playing"]) == [ann.username] and view["playing"][0]["prioritized"] is False, view)
+    update_activity(admin, fair, enabled=False)
 
 
 def real_time(admin):
@@ -651,6 +698,9 @@ def stress_and_database():
         ("no entries in switched-off activities", "SELECT count(*) FROM queue_entry e JOIN queue_activity a ON a.id = e.activity_id WHERE NOT a.enabled"),
         ("every play of this run has a session", f"SELECT count(*) FROM queue_play p JOIN app_user u ON u.id = p.user_id WHERE p.session_id IS NULL AND u.username LIKE 'd{RUN}%'"),
         ("no play longer than its own start-to-end span", "SELECT count(*) FROM queue_play WHERE played_seconds > EXTRACT(EPOCH FROM ended_at - started_at) + 1"),
+        ("no duplicate fairness credits", "SELECT count(*) FROM (SELECT session_id, user_id, activity_id FROM queue_fairness_credit GROUP BY 1,2,3 HAVING count(*)>1) x"),
+        ("nobody playing is marked prioritized", "SELECT count(*) FROM queue_entry WHERE prioritized AND status = 'PLAYING'"),
+        ("forgiven cycles and catch-ups never negative", "SELECT count(*) FROM queue_fairness_credit WHERE forgiven_cycles < 0 OR catch_ups < 0"),
     ]:
         value = sql(query)
         check(f"database: {label}", value == "0", f"{value} violations")
@@ -678,6 +728,7 @@ def main():
         activities(admin)
         session = sessions_before_start(admin)
         queue_core(admin)
+        fair_queue(admin)
         real_time(admin)
         admin_actions(admin)
         session_end_and_history(admin, session)
