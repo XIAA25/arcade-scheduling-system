@@ -14,7 +14,7 @@ Standard library only. Usage, from the workspace root:
     python e2e/queue_e2e.py --base-url http://192.168.1.10:8080
 
 It creates players and activities named e2e<run>...; activities cannot be deleted, so it switches its own
-activities off at the end. The accept timeout (2 minutes) is not exercised here: the backend's integration
+activities off at the end. It starts a fresh session (ending one that is running) and ends it when done. The accept timeout (2 minutes) is not exercised here: the backend's integration
 tests cover it with an adjustable clock.
 """
 
@@ -224,6 +224,18 @@ def functional_scenario(stack, admin):
     expect_status(admin.call("POST", admin_queue_path(f["id"], "add", ids[u3])), 409, "admin add while paused")
     expect_status(admin.call("POST", "/api/admin/queue/resume"), 200, "resume")
     expect_status(p3.call("POST", queue_path(f["id"], "join")), 200, "join after resume")
+
+    # Session: live totals, then ending it kicks everyone; the queues stay closed until the next start.
+    current = expect_status(p1.call("GET", "/api/sessions/current"), 200, "current session")
+    expect(current["session"]["running"] and current["totals"], f"the session should have totals: {current}")
+    ended = expect_status(admin.call("POST", "/api/admin/sessions/end"), 200, "end the session")
+    queue = expect_status(p3.call("GET", queue_path(f["id"])), 200, "queue of F after the end")
+    expect(not queue["offered"] and not queue["waiting"] and not queue["playing"], f"F should be empty: {queue}")
+    problem = expect_status(p3.call("POST", queue_path(f["id"], "join")), 409, "join without a session")
+    expect(problem["detail"] == "No session is running", f"unexpected 409 detail: {problem}")
+    history = expect_status(p3.call("GET", f"/api/sessions/{ended['id']}"), 200, "history of the ended session")
+    expect(not history["session"]["running"] and history["totals"], f"history should keep the totals: {history}")
+    expect_status(admin.call("POST", "/api/admin/sessions/start"), 200, "start the next session")
     print("  functional scenario: OK")
 
 
@@ -275,12 +287,15 @@ def stress(stack, admin, player_count, actions_per_player):
         for _ in range(actions_per_player):
             activity = random.choice(activities)
             user_id = random.choice(stress_ids)
-            choice = random.randrange(10)
-            if choice == 0:
+            choice = random.randrange(20)
+            if choice == 19:
+                results = [admin.call("POST", "/api/admin/sessions/end"), admin.call("POST", "/api/admin/sessions/start")]
+                action = "session"
+            elif choice <= 1:
                 results = [admin.call("POST", "/api/admin/queue/pause"), admin.call("POST", "/api/admin/queue/resume")]
                 action = "pause"
             else:
-                action = "kick" if choice <= 3 else "add" if choice <= 6 else "set-playing"
+                action = "kick" if choice <= 7 else "add" if choice <= 13 else "set-playing"
                 results = [admin.call("POST", admin_queue_path(activity["id"], action, user_id))]
             with lock:
                 for status, body in results:
@@ -350,6 +365,11 @@ def main():
     try:
         admin = stack.admin(*admin_credentials(args))
         print(f"E2E run {run} against {stack.base_url}")
+        # Queue actions need a running session: start a fresh one (ending one that may be running).
+        admin.call("POST", "/api/admin/queue/resume")
+        if admin.call("POST", "/api/admin/sessions/start")[0] == 409:
+            admin.call("POST", "/api/admin/sessions/end")
+            expect_status(admin.call("POST", "/api/admin/sessions/start"), 200, "start a session")
         functional_scenario(stack, admin)
         stress(stack, admin, args.players, args.actions_per_player)
         print("E2E: PASSED")
@@ -359,8 +379,9 @@ def main():
         return 1
     finally:
         if admin is not None:
-            # Never leave the stack paused, whatever happened above.
+            # Never leave the stack paused or with a session running, whatever happened above.
             admin.call("POST", "/api/admin/queue/resume")
+            admin.call("POST", "/api/admin/sessions/end")
             stack.switch_off_created_activities(admin)
 
 

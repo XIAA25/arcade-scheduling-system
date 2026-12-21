@@ -96,6 +96,11 @@ The fairness algorithm (Q-D1) comes later. Until then the queue is first-in, fir
   time **as set at that moment**. A play that reaches it counts as one cycle and its time counts. A
   shorter play is kept in the history but counts for nothing. Every play is stored. Cycle counts and play
   time are derived from the plays that counted, so they can be grouped by session later.
+- **Timing accuracy:** play time is measured with the server's wall clock, so it survives restarts and
+  pauses. Under Docker Desktop on Windows, the VM's clock is corrected in steps of about 1 s (measured
+  2026-12-21: two steps per minute), so a measured duration can be off by about ±1 s. With realistic
+  minimum cycle times (30 s and more) this is negligible. On a Linux host, time corrections are smoothed
+  and this does not occur.
 - **Visibility:** every logged-in player sees, per activity that is on:
   - who plays, with their start time;
   - who holds an offer, with its deadline;
@@ -147,6 +152,25 @@ As in v2 and v3: a player who finishes (done) or switches away while **nobody is
 activity cannot rejoin it for 10 s (`ass.queue.courtesy-cooldown`; an admin setting later), so others
 get a chance first. It applies per activity: other activities can be joined at once. Kicks, skips, leaves
 and switch-offs start no cooldown, and an admin add ignores it.
+
+### Q-D12 — Sessions: start, end and history (DECIDED 2026-12-21, implemented)
+
+The admin starts and ends each session (the evening). The admin is always present at a home arcade
+session.
+
+- **No session running works like a pause:** every queue action (players' and admins') is refused, and
+  turn offers don't expire. Creating and editing activities stays possible, so the admin can prepare them
+  before the evening. One session at a time.
+- **Ending a session kicks everyone out and resets the queues for next time:** plays end (recorded as
+  `SESSION_ENDED`, counted if they reached the minimum cycle time), waiting players and offer holders are
+  removed, cooldowns and a pause are cleared. If the queues were paused, a play's time counts only up to
+  the pause. *Why:* in v2, a player left in a queue when the PC was switched off came back next time with
+  a lot of play time racked up, which broke the statistics.
+- **History:** every play belongs to its session. Each session keeps, per player and activity, the number
+  of cycles and the play time of the counted plays (`GET /api/sessions/{id}`; the running one at
+  `/api/sessions/current`). These totals are calculated from the plays, not stored, so a new session
+  starts at zero. Every logged-in player can read the history.
+- The pause doesn't block starting or ending a session.
 
 ## Carried over from v2 (CONFIRMED 2026-12-21)
 

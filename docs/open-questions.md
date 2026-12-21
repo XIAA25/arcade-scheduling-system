@@ -56,10 +56,10 @@
 | # | Question | Status |
 |---|----------|--------|
 | Q1 | Fairness scope: per activity or across all activities? | Open |
-| Q2 | How does a session start and end (admin action, calendar day, inactivity)? | Open |
+| Q2 | How does a session start and end (admin action, calendar day, inactivity)? | **Resolved 2026-12-21:** the admin starts and ends sessions; no session running works like a pause ([queue Q-D12](./product/queue.md#q-d12--sessions-start-end-and-history-decided-2026-12-21-implemented)) |
 | Q3 | Starvation: how to stop a late arrival (0 sessions) from taking many consecutive turns? | Open |
-| Q4 | Multi-seat activities: individual join and seat filling, or group join? How does a shared cycle count? | Open |
-| Q5 | Does a cycle count on accept (v2) or on finish? | Open |
+| Q4 | Multi-seat activities: individual join and seat filling, or group join? How does a shared cycle count? | **Resolved 2026-12-21 (step 2b):** players join individually and fill free seats; each player's cycle counts for them |
+| Q5 | Does a cycle count on accept (v2) or on finish? | **Resolved 2026-12-21 (step 2b):** when the play ends, if it reached the minimum cycle time |
 | Q6 | Does the admin priority flag expire after one turn? | Open |
 | Q7 | Fairness algorithm itself | Open — "for later" |
 | Q8 | What happens to waiting/playing players when an activity is switched off, or its capacity is lowered below the number playing? | **Resolved 2026-12-21:** switch-off ends plays (as if kicked) and empties the queue; a lower capacity only stops new offers ([queue Q-D8](./product/queue.md#q-d8--switching-an-activity-off-decided-2026-12-21-implemented)) |
@@ -95,4 +95,4 @@
 | AC1 | Can the meta-game opt-in be changed after registration? | Open |
 | AC2 | What do opted-out players see? | Open |
 | AC3 | How is the first admin created on a fresh installation? | **Resolved 2026-12-21:** `ADMIN_USERNAME` / `ADMIN_PASSWORD` environment variables at startup |
-| AC4 | Admin as a role instead of username `admin` | Proposed |
+| AC4 | Admin as a role instead of username `admin` | **Resolved 2026-12-21 (step 1):** implemented (roles `ADMIN`, `PLAYER`) |
