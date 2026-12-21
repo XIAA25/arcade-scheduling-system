@@ -426,7 +426,7 @@ def fair_queue(admin):
 
     first, second = player("ff1"), player("ff2")
     view = first.call("POST", q(fair, "join")).body
-    check("a late arrival goes first, with the gap beyond 2 below the highest count (5) forgiven",
+    check("a late arrival goes first, with the gap beyond 2 below the pace (5) forgiven",
           names(view["waiting"]) == [first.username, ann.username]
           and view["waiting"][0]["cycles"] == 0 and view["waiting"][0]["forgivenCycles"] == 3
           and view["waiting"][0]["catchUps"] == 1, view)

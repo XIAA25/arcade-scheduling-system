@@ -188,9 +188,10 @@ The queue orders by the **fairness count** = cycles + forgiven cycles.
 
 **On every join** (and admin add):
 
-1. If the player's count is more than **K** (maximum catch-up, default 2) below the **highest** count among
-   the other players on the activity (playing, holding an offer or waiting), their forgiven cycles go up until
-   they are exactly K below it.
+1. The activity's **pace** is the highest fairness count any player reached on it **this session, whether or
+   not they are on it now**. If the player's count is more than **K** (maximum catch-up, default 2) below the
+   pace, their forgiven cycles go up until they are exactly K below it. In one sentence: *nobody joins more
+   than K behind the evening's pace.*
 2. They go in front of the first waiting player with a **higher** count, but never in front of a prioritized
    player. With an equal count they go behind (first-in, first-out).
 
@@ -205,10 +206,24 @@ would discourage spreading over several games, which the achievements encourage.
 regulars at 10 would take 10 turns in a row. With K = 2 they are counted as 8: two catch-up turns, then normal
 turns. The forgiven 8 are never played back.
 
-**Why the highest count, not the lowest:** compared with the lowest count, friends arriving together compare
-with each other's forgiven counts: with regulars at 10, the first is forgiven 8, the second 6 and the third 4,
-so they play in reverse order of arrival and the regulars wait 12 turns. With the highest count, all three are
-forgiven 8 and play in their order of arrival.
+**Why the evening's pace** (decided after two earlier versions, each found unfair in simulation):
+
+- *The lowest count among the players present* (first version): friends arriving together compare with each
+  other's forgiven counts. With regulars at 10, the first is forgiven 8, the second 6 and the third 4, so they
+  play in reverse order of arrival and the regulars wait 12 turns.
+- *The highest count among the players present* (second version): fixed that, but how much is forgiven still
+  depended on **who happened to be at the activity** when someone joined. With A and B at 20 gone home for a
+  while, C and D start at 0 and play 10 each; when A and B come back, C and D get the catch-up (6 turns before
+  A plays again), although A and B last played hours ago. And E, joining while only C and D are there, gets a
+  catch-up against them and a second one when A and B come back.
+- *The evening's pace* (decided): forgiveness depends only on the session so far. The same join always gives
+  the same result, players arriving later than others never get priority over them for that reason alone,
+  and whoever fell furthest behind the pace (stepping away to talk, or coming back after hours) gets the
+  catch-up, at most K turns.
+
+What this gives up, knowingly: "fewest *real* cycles first" when the leaders are away. C (5 cycles) and E
+(0 cycles) alone are both far behind the pace, so they take turns in arrival order; and A and B coming back
+with 20 real cycles go in front of C and D with 10. The forgiven counter in the queue view shows why.
 
 **Scenarios** (one seat, K = 2):
 
@@ -217,11 +232,13 @@ forgiven 8 and play in their order of arrival.
 - **Late arrival:** regulars at 10, Nora joins with 0: 8 forgiven, two catch-up turns, then normal turns.
 - **Leaving repeatedly:** C plays Wacca and comes back to maimai one cycle at a time. Each time C is behind,
   so C goes in front each time. What C gives up is the forgiven part: C is never paid back more than K at once.
-- **The group changes:** E joins while only C is there and is compared with C. When A and B (far ahead)
-  come back, E is behind them and gets a second catch-up. A player can therefore have several catch-ups in one
-  evening, each of at most K extra turns. Accepted: E has genuinely played much less than A and B (in the
-  worked example 3 cycles against 12), and still ends the evening with the fewest. If this feels too generous
-  after a real evening, lower K.
+- **Players who left still set the pace:** A and B reach 10 and leave; C (5) and D (5) come back and E joins
+  with 0. All three are measured against the pace (10): C and D are counted as 8, E as 8, and they take turns
+  in arrival order. When A and B come back, they are the ones behind the pace and get the catch-up; E gets no
+  second one.
+- **Several catch-ups in one evening** are still possible, but only by falling behind the pace again (for
+  example leaving repeatedly), each time at most K extra turns. If this feels too generous after a real
+  evening, lower K.
 
 **Admin priority (Q6):** see Q-D4. It lasts for the player's next turn only.
 
