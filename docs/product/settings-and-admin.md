@@ -23,7 +23,7 @@ variable in docker compose).
 | `GAME_NAMES` | Activity list | **Implemented:** admin-managed activities (name, capacity, minimum cycle time, on/off). See [queue Q-D5](./queue.md#q-d5--activities-are-configured-by-the-admin-decided-2026-12-21-implemented) |
 | `TURN_TIMEOUT_SECONDS` | Time to accept a turn | Admin setting. Implemented as configuration (`ass.queue.turn-offer-timeout`, 120 s) until settings exist |
 | `CROSS_GAME_TURN_TIMEOUT_SECONDS` (v3 only) | Time to accept an offer while playing elsewhere | Admin setting. Implemented as configuration (`ass.queue.cross-activity-turn-offer-timeout`, 30 s) until settings exist |
-| `COURTESY_COOLDOWN_SECONDS` | Rejoin cooldown | Admin setting |
+| `COURTESY_COOLDOWN_SECONDS` | Rejoin cooldown | Admin setting. Implemented as configuration (`ass.queue.courtesy-cooldown`, 10 s) until settings exist |
 | `GACHA_MINUTES_PER_PULL` | Pull earning rate | Admin setting (the earning model changes; see gacha) |
 | `GACHA_RARITY_WEIGHTS` | Rarity drop weights | Admin setting |
 | Scrap values / pull cost / non-scrappable rarities | Economy | Admin setting |

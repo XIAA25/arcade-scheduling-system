@@ -4,8 +4,9 @@
 Drives the real backend over HTTP, with one cookie jar per simulated player, like separate phones:
 
 1. A functional scenario covering every queue action and its error answers.
-2. An HTTP stress run: many players firing random actions at the same moment, while a checker polls the
-   queues. Afterwards, with everything quiet, the cross-activity invariants are checked.
+2. An HTTP stress run: many players firing random actions at the same moment, plus an admin kicking,
+   adding, setting players playing and pausing, while a checker polls the queues. Afterwards, with
+   everything quiet, the cross-activity invariants are checked.
 
 Standard library only. Usage, from the workspace root:
 
@@ -129,6 +130,10 @@ def queue_path(activity_id, action=None):
     return f"/api/activities/{activity_id}/queue" + (f"/{action}" if action else "")
 
 
+def admin_queue_path(activity_id, action, user_id):
+    return f"/api/admin/activities/{activity_id}/queue/{action}/{user_id}"
+
+
 def functional_scenario(stack, admin):
     a = stack.activity(admin, "one-seat", 1)
     b = stack.activity(admin, "two-seats", 2)
@@ -188,6 +193,37 @@ def functional_scenario(stack, admin):
     expect(names(queue["playing"]) == [u1], f"p1 should play D: {queue}")
     queue = expect_status(p2.call("GET", queue_path(c["id"])), 200, "queue of C")
     expect(not queue["playing"] and names(queue["offered"]) == [u2], f"C freed, offered to p2: {queue}")
+
+    ids = {user["username"]: user["id"] for user in expect_status(admin.call("GET", "/api/admin/users"), 200, "user list")}
+
+    # Courtesy cooldown: finishing with nobody waiting blocks rejoining; an admin add ignores it.
+    e = stack.activity(admin, "cooldown", 1)
+    expect_status(p3.call("POST", queue_path(e["id"], "join")), 200, "p3 joins E")
+    expect_status(p3.call("POST", queue_path(e["id"], "accept")), 200, "p3 plays E")
+    expect_status(p3.call("POST", queue_path(e["id"], "done")), 200, "p3 done on E")
+    problem = expect_status(p3.call("POST", queue_path(e["id"], "join")), 409, "rejoin during the cooldown")
+    expect(problem["detail"].startswith("Courtesy cooldown"), f"unexpected 409 detail: {problem}")
+    queue = expect_status(admin.call("POST", admin_queue_path(e["id"], "add", ids[u3])), 200, "admin adds p3 anyway")
+    expect(names(queue["offered"]) == [u3], f"admin add should offer the free seat: {queue}")
+    expect_status(p3.call("POST", queue_path(e["id"], "leave")), 200, "p3 declines")
+
+    # Admin set-playing and kick.
+    f = stack.activity(admin, "admin", 1)
+    queue = expect_status(admin.call("POST", admin_queue_path(f["id"], "set-playing", ids[u3])), 200, "set p3 playing")
+    expect(names(queue["playing"]) == [u3], f"p3 should play F: {queue}")
+    problem = expect_status(admin.call("POST", admin_queue_path(f["id"], "set-playing", ids[u2])), 409, "no free seat")
+    expect(problem["detail"] == "No free seat: kick someone first", f"unexpected 409 detail: {problem}")
+    queue = expect_status(admin.call("POST", admin_queue_path(f["id"], "kick", ids[u3])), 200, "kick p3")
+    expect(not queue["playing"], f"F should be free after the kick: {queue}")
+
+    # Global pause: every queue action is refused, for admins too, until resume.
+    expect_status(admin.call("POST", "/api/admin/queue/pause"), 200, "pause")
+    expect(expect_status(p3.call("GET", "/api/queue/status"), 200, "status")["paused"], "status should say paused")
+    problem = expect_status(p3.call("POST", queue_path(f["id"], "join")), 409, "join while paused")
+    expect(problem["detail"] == "The queues are paused", f"unexpected 409 detail: {problem}")
+    expect_status(admin.call("POST", admin_queue_path(f["id"], "add", ids[u3])), 409, "admin add while paused")
+    expect_status(admin.call("POST", "/api/admin/queue/resume"), 200, "resume")
+    expect_status(p3.call("POST", queue_path(f["id"], "join")), 200, "join after resume")
     print("  functional scenario: OK")
 
 
@@ -228,7 +264,32 @@ def stress(stack, admin, player_count, actions_per_player):
                 except Failure as failure:
                     violations.append(str(failure))
 
+    stress_ids = [
+        user["id"]
+        for user in admin.call("GET", "/api/admin/users")[1]
+        if user["username"].startswith(f"e2e{stack.run}s")
+    ]
+
+    def administer():
+        # Admin actions and short pauses racing the players: kicks, adds, set-playing, pause + resume.
+        for _ in range(actions_per_player):
+            activity = random.choice(activities)
+            user_id = random.choice(stress_ids)
+            choice = random.randrange(10)
+            if choice == 0:
+                results = [admin.call("POST", "/api/admin/queue/pause"), admin.call("POST", "/api/admin/queue/resume")]
+                action = "pause"
+            else:
+                action = "kick" if choice <= 3 else "add" if choice <= 6 else "set-playing"
+                results = [admin.call("POST", admin_queue_path(activity["id"], action, user_id))]
+            with lock:
+                for status, body in results:
+                    statuses[(action, status)] += 1
+                    if status not in (200, 409):
+                        unexpected.append((action, status, body))
+
     threads = [threading.Thread(target=play, args=(client,)) for client in players]
+    threads.append(threading.Thread(target=administer))
     checker_thread = threading.Thread(target=check)
     started = time.monotonic()
     checker_thread.start()
@@ -263,7 +324,11 @@ def stress(stack, admin, player_count, actions_per_player):
     for (action, status), count in statuses.items():
         if status == 200:
             successes[action] += count
-    expect(all(successes[action] > 0 for action in set(ACTIONS)), f"some actions never succeeded: {successes}")
+    # Guards against a run where nothing happened. "add" and "set-playing" are left out: under heavy load
+    # they are mostly refused (player already in the queue, no free seat), and the functional scenario
+    # already checks that they work. Here they only have to never break an invariant.
+    expected_actions = set(ACTIONS) | {"pause", "kick"}
+    expect(all(successes[action] > 0 for action in expected_actions), f"some actions never succeeded: {successes}")
     total = sum(statuses.values())
     print(f"  stress: {total} requests from {player_count} players in {elapsed:.1f}s ({total / elapsed:.0f}/s), "
           f"successful: {dict(successes)}")
@@ -294,6 +359,8 @@ def main():
         return 1
     finally:
         if admin is not None:
+            # Never leave the stack paused, whatever happened above.
+            admin.call("POST", "/api/admin/queue/resume")
             stack.switch_off_created_activities(admin)
 
 

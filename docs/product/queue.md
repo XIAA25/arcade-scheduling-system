@@ -44,11 +44,11 @@ The admin can:
 
 | Action | Notes |
 |--------|-------|
-| Kick a player from a queue | — |
-| Kick a player from the activity they are currently playing | Frees the seat; the next player is offered the turn |
-| Add a player to a queue | — |
-| Set a player as currently playing | Bypasses the queue |
-| Set a player as priority | So they don't wait a full round of the queue (e.g. after a technical issue) |
+| Kick a player from a queue | **Implemented** (one *kick* action for both rows): a waiting player, or one holding an offer, is removed |
+| Kick a player from the activity they are currently playing | **Implemented:** the play ends, recorded as `KICKED` and counted if it reached the minimum cycle time; the next player is offered the seat |
+| Add a player to a queue | **Implemented:** at the back, like a join, **ignoring the courtesy cooldown**; a free seat is offered right away (the player still accepts) |
+| Set a player as currently playing | **Implemented:** on a free seat, or the seat they were offered. With no free seat it is refused ("kick someone first"), so an activity never has more players than seats. A play elsewhere ends as a switch (no cooldown) |
+| Set a player as priority | **Later**, together with the fairness algorithm. In FIFO it would only mean "move to the front", which is the manual reordering removed below |
 
 **Removed** (DECIDED): manual reordering (bump up / bump down) and player-to-player swapping.
 **Why:** fairness rules and the explicit priority override replace manual ordering. Ad-hoc
@@ -126,12 +126,33 @@ playing another, **you are offered it**.
   - the server decides, so nobody can play two activities at once, whatever the client calls;
   - a player holds at most one turn offer at a time.
 
+### Q-D10 — Global pause (DECIDED 2026-12-21, implemented)
+
+The admin pauses and resumes every queue at once (two explicit actions: pausing twice keeps the first
+pause time; resuming while running changes nothing).
+
+- **While paused, every queue action is refused**, for admins too: join, leave, accept, skip, done, kick,
+  add, set playing, and editing an activity (switching it off or resizing it changes queues). Creating a
+  new activity stays possible. Turn offers don't expire.
+- **Timers stand still:** on resume, every play start, turn-offer deadline and cooldown end moves later by
+  the pause duration. A pause therefore changes nothing for cycles, play time or deadlines.
+  *Difference from v3:* v3 shifted play timers only, so an offer open during a long pause expired right
+  after resuming.
+- Players see the pause (`GET /api/queue/status`, and `pausedSince` in each queue view) so screens can
+  show a banner and freeze their timers.
+
+### Q-D11 — Courtesy cooldown (DECIDED 2026-12-21, implemented)
+
+As in v2 and v3: a player who finishes (done) or switches away while **nobody is waiting** for that
+activity cannot rejoin it for 10 s (`ass.queue.courtesy-cooldown`; an admin setting later), so others
+get a chance first. It applies per activity: other activities can be joined at once. Kicks, skips, leaves
+and switch-offs start no cooldown, and an admin add ignores it.
+
 ## Carried over from v2 (CONFIRMED 2026-12-21)
 
 Source: v2 `docs/queue-system.md` and `app/services/queue_service.py`. All confirmed to stay. Turn offer,
 skip, skip counter, one active activity per player and the re-check on finish are implemented (Q-D7).
-**Courtesy cooldown and global pause come in the next iteration.** The pause blocks every queue action,
-for admins too, and pauses all timers. Discord notifications come later.
+Courtesy cooldown (Q-D11) and global pause (Q-D10) are implemented too. Discord notifications come later.
 
 | Behaviour | v2 detail |
 |-----------|-----------|
