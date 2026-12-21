@@ -59,6 +59,26 @@ with invariant checks. It reads the admin credentials from `.env`. Standard libr
 install. It creates `e2e…` players and activities, and switches its activities off at the end. It
 starts a fresh session (ending one that is running) and ends it when done.
 
+### Deep end-to-end test
+
+```bash
+python e2e/deep_e2e.py
+```
+
+Goes through **every feature** in real time (no test clock), with 145 checks:
+- authentication and cookie flags;
+- activities;
+- sessions;
+- every queue action, seats and the activity switch;
+- cooldown, cross-activity expiry, cycles and pause;
+- admin actions and switch-off;
+- the session end and history;
+- the 2-minute timeout across a backend restart;
+- then the stress run above, database invariants and the backend log.
+
+It keeps going after a failure and prints a summary. It takes about 6 minutes, ends any running session,
+restarts the backend container once, and leaves the stack resumed with no session running.
+
 ## Documentation
 
 Start at [docs/index.md](docs/index.md).

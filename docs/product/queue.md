@@ -96,6 +96,11 @@ The fairness algorithm (Q-D1) comes later. Until then the queue is first-in, fir
   time **as set at that moment**. A play that reaches it counts as one cycle and its time counts. A
   shorter play is kept in the history but counts for nothing. Every play is stored. Cycle counts and play
   time are derived from the plays that counted, so they can be grouped by session later.
+- **Timing accuracy:** play time is measured with the server's wall clock, so it survives restarts and
+  pauses. Under Docker Desktop on Windows, the VM's clock is corrected in steps of about 1 s (measured
+  2026-12-21: two steps per minute), so a measured duration can be off by about ±1 s. With realistic
+  minimum cycle times (30 s and more) this is negligible. On a Linux host, time corrections are smoothed
+  and this does not occur.
 - **Visibility:** every logged-in player sees, per activity that is on:
   - who plays, with their start time;
   - who holds an offer, with its deadline;
