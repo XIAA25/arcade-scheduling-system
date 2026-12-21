@@ -15,8 +15,9 @@ arcade-scheduling-system/          # workspace root: docker compose + product do
 ├── ass-orchestrator/              # backend repository (Java / Spring Boot, Maven multi-module, com.ass)
 │   ├── AGENTS.md                  # backend rules entry point
 │   └── docs/                      # Java contract, architecture, backend ADRs
-├── ass-dashboard/                 # frontend repository
-├── docker-compose.yml             # starts database + orchestrator (dashboard added once it exists)
+├── ass-dashboard/                 # frontend repository (React / TypeScript / Vite)
+│   └── AGENTS.md                  # frontend rules entry point
+├── docker-compose.yml             # starts database + orchestrator + dashboard
 ├── .env.example                   # configuration template; copy to .env (never committed)
 ├── AGENTS.md                      # workspace-level rules for AI agents
 └── CLAUDE.md                      # imports AGENTS.md
@@ -38,7 +39,9 @@ arcade-scheduling-system/          # workspace root: docker compose + product do
    - [Backend rules entry point](../ass-orchestrator/AGENTS.md)
    - [Backend architecture](../ass-orchestrator/docs/architecture.md): modules, dependency rules, extraction path, deployment
    - [Java implementation and review contract](../ass-orchestrator/docs/java-contract.md): the coding rules (adapted from the reference project)
-6. [Architecture decision records](./decisions/README.md) (workspace and backend)
+6. Frontend (in `ass-dashboard`)
+   - [Frontend rules entry point](../ass-dashboard/AGENTS.md): stack, API types, branding and colour rules
+7. [Architecture decision records](./decisions/README.md) (workspace and backend)
 
 ## Status labels used in these documents
 

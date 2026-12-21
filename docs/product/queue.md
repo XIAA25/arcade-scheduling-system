@@ -107,7 +107,10 @@ count, that is first-in, first-out, as in v2.
   - the waiting order, with skip counters;
   - the server's time, so phone timers are correct;
   - "m/n" in the activity list (m = players playing).
-- **Live updates** (push to phones) are a later step. Until then, clients poll the queue.
+- **The board:** the dashboard reads everything at once from `GET /api/board`: every activity that is on with its
+  queue (including each player's cycles, forgiven cycles, catch-ups and priority), the pause, the running session
+  and the server's time. Its cost does not grow with the number of activities or players, so it can be polled.
+- **Live updates** (push to phones) are a later step. Until then, the dashboard polls the board.
 
 ### Q-D8 — Switching an activity off (DECIDED 2026-12-21, implemented)
 

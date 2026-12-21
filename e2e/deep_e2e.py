@@ -69,9 +69,9 @@ class Client:
         self.user_id = None
         self.username = None
 
-    def call(self, method, path, body=None, raw_body=None, headers=None):
+    def call(self, method, path, body=None, raw_body=None, headers=None, base=None):
         data = raw_body if raw_body is not None else (json.dumps(body).encode() if body is not None else None)
-        request = urllib.request.Request(BASE + path, data=data, method=method)
+        request = urllib.request.Request((base or BASE) + path, data=data, method=method)
         if data is not None:
             request.add_header("Content-Type", "application/json")
         for key, value in (headers or {}).items():
@@ -198,7 +198,8 @@ def platform():
         "/api/admin/activities/{activityId}/queue/set-playing/{userId}",
         "/api/admin/activities/{activityId}/queue/prioritize/{userId}", "/api/admin/users",
         "/api/admin/sessions/start", "/api/admin/sessions/end", "/api/sessions", "/api/sessions/current",
-        "/api/sessions/{sessionId}",
+        "/api/sessions/{sessionId}", "/api/board", "/api/branding", "/api/admin/branding",
+        "/api/admin/branding/logo", "/api/images/{id}",
     }
     check("OpenAPI lists every endpoint", expected <= paths, f"missing: {sorted(expected - paths)}")
     swagger = anonymous("GET", "/swagger")
@@ -451,6 +452,118 @@ def fair_queue(admin):
     update_activity(admin, fair, enabled=False)
 
 
+def multipart_file(filename, data):
+    """A multipart/form-data body with one part named "file"."""
+    boundary = f"----deep{RUN}"
+    body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{filename}\"\r\n"
+            f"Content-Type: application/octet-stream\r\n\r\n").encode() + data + f"\r\n--{boundary}--\r\n".encode()
+    return body, {"Content-Type": f"multipart/form-data; boundary={boundary}"}
+
+
+def raw_get(url):
+    """Status, headers and raw bytes (images are not text)."""
+    try:
+        with urllib.request.urlopen(url, timeout=30) as response:
+            return response.status, response.headers, response.read()
+    except urllib.error.HTTPError as error:
+        return error.code, error.headers, error.read()
+
+
+def board_branding_dashboard(admin):
+    section("5c. Board, branding, images and the dashboard")
+    dashboard = f"http://localhost:{env_values().get('DASHBOARD_PORT', '80') or '80'}"
+    # The board: one consistent read of every activity that is on.
+    b1 = create_activity(admin, "board-one", capacity=1)
+    b2 = create_activity(admin, "board-two", capacity=2)
+    p1, p2 = player("b1"), player("b2")
+    p1.call("POST", q(b1, "join"))
+    p1.call("POST", q(b1, "accept"))
+    p2.call("POST", q(b1, "join"))
+    board = p2.call("GET", "/api/board")
+    check("the board answers players", board.status == 200, detail(board))
+    names_on_board = [activity["name"] for activity in board.body["activities"]]
+    check("the board lists only activities that are on, sorted by name",
+          names_on_board == sorted(names_on_board, key=str.lower) and b1["name"] in names_on_board
+          and all(a["name"] in names_on_board for a in [b1, b2]), names_on_board)
+    entry = next(a for a in board.body["activities"] if a["id"] == b1["id"])
+    view = queue_of(p2, b1)
+    check("an activity on the board shows the same queue as its own queue view",
+          names(entry["playing"]) == names(view["playing"]) == [p1.username]
+          and names(entry["waiting"]) == names(view["waiting"]) == [p2.username]
+          and entry["capacity"] == 1, (entry, view))
+    check("the board carries the session and the server time",
+          board.body["session"] and board.body["session"]["running"] and board.body.get("now"), board.body)
+    check("anonymous visitors cannot read the board", anonymous("GET", "/api/board").status == 401)
+
+    # Branding: public to read, admin to change.
+    original = anonymous("GET", "/api/branding").body
+    check("anyone can read the branding", isinstance(original, dict) and "primaryColor" in original, original)
+    try:
+        changed = admin.call("PUT", "/api/admin/branding", {"name": f"Deep {RUN}", "primaryColor": "#F97316"})
+        check("the admin changes the name and colour (colour stored in lower case)",
+              changed.status == 200 and changed.body["name"] == f"Deep {RUN}" and changed.body["primaryColor"] == "#f97316",
+              detail(changed))
+        bad = admin.call("PUT", "/api/admin/branding", {"name": "x", "primaryColor": "orange"})
+        check("a colour that is not #rrggbb is refused", bad.status == 400, detail(bad))
+        check("players cannot change the branding",
+              p1.call("PUT", "/api/admin/branding", {"name": "x", "primaryColor": "#000000"}).status == 403)
+
+        png = bytes([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) + b"\x00\x00\x00\x0dIHDR" + bytes(20)
+        body, headers = multipart_file("logo.png", png)
+        uploaded = admin.call("PUT", "/api/admin/branding/logo", raw_body=body, headers=headers)
+        logo_url = (uploaded.body or {}).get("logoUrl") if isinstance(uploaded.body, dict) else None
+        check("the admin uploads a PNG logo", uploaded.status == 200 and logo_url, detail(uploaded))
+        status, image_headers, data = raw_get(BASE + logo_url)
+        check("the logo is served as image/png with its exact bytes",
+              status == 200 and image_headers.get("Content-Type") == "image/png" and data == png, (status, image_headers.get("Content-Type")))
+        check("the logo may be cached for a year (its bytes never change)",
+              "immutable" in (image_headers.get("Cache-Control") or "") and "max-age=31536000" in image_headers.get("Cache-Control", ""),
+              image_headers.get("Cache-Control"))
+        body, headers = multipart_file("logo.svg", b'<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')
+        svg = admin.call("PUT", "/api/admin/branding/logo", raw_body=body, headers=headers)
+        check("an SVG logo is refused", svg.status == 400 and "PNG, JPEG and WebP" in str(svg.body), detail(svg))
+        body, headers = multipart_file("big.png", png + bytes(1024 * 1024))
+        too_large = admin.call("PUT", "/api/admin/branding/logo", raw_body=body, headers=headers)
+        check("a logo over 1 MB is refused with 413 and a clear message",
+              too_large.status == 413 and "at most 1024 KB" in str(too_large.body), detail(too_large))
+        body, headers = multipart_file("huge.png", png + bytes(int(2.5 * 1024 * 1024)))
+        huge = admin.call("PUT", "/api/admin/branding/logo", raw_body=body, headers=headers)
+        check("an upload over the server's multipart limit (2 MB) is refused with 413 before it is read",
+              huge.status == 413, detail(huge))
+        body, headers = multipart_file("logo2.png", png + b"second")
+        replaced = admin.call("PUT", "/api/admin/branding/logo", raw_body=body, headers=headers)
+        check("replacing the logo gives a new URL and deletes the old image",
+              replaced.status == 200 and replaced.body["logoUrl"] != logo_url and raw_get(BASE + logo_url)[0] == 404,
+              detail(replaced))
+
+        # The dashboard: the app on DASHBOARD_PORT, forwarding /api to the backend.
+        status, page_headers, page = raw_get(dashboard + "/")
+        check("the dashboard serves the app", status == 200 and b'<div id="root">' in page, status)
+        check("the dashboard sends its security headers and never caches the page",
+              page_headers.get("X-Content-Type-Options") == "nosniff" and page_headers.get("X-Frame-Options") == "DENY"
+              and page_headers.get("Cache-Control") == "no-cache", dict(page_headers))
+        status, _, deep_page = raw_get(dashboard + "/admin/branding")
+        check("any screen's address serves the app (single-page fallback)", status == 200 and b'<div id="root">' in deep_page, status)
+        via_dashboard = json.loads(raw_get(dashboard + "/api/branding")[2])
+        check("the dashboard forwards /api to the backend", via_dashboard.get("name") == f"Deep {RUN}", via_dashboard)
+        logged_in = Client()
+        login = logged_in.call("POST", "/api/authentication/login", {"username": p1.username, "password": PASSWORD}, base=dashboard)
+        me = logged_in.call("GET", "/api/users/me", base=dashboard)
+        check("logging in through the dashboard works (cookies on the dashboard's origin)",
+              login.status == 200 and me.status == 200 and me.body["username"] == p1.username, (detail(login), detail(me)))
+        body, headers = multipart_file("over-nginx.png", png + bytes(int(3.5 * 1024 * 1024)))
+        over_nginx = admin.call("PUT", "/api/admin/branding/logo", raw_body=body, headers=headers, base=dashboard)
+        check("an upload over 3 MB is stopped by the dashboard's proxy (413)", over_nginx.status == 413, detail(over_nginx))
+    finally:
+        admin.call("DELETE", "/api/admin/branding/logo")
+        admin.call("PUT", "/api/admin/branding", {"name": original["name"], "primaryColor": original["primaryColor"]})
+    restored = anonymous("GET", "/api/branding").body
+    check("the branding is restored to what it was", restored["name"] == original["name"]
+          and restored["primaryColor"] == original["primaryColor"] and restored["logoUrl"] is None, restored)
+    update_activity(admin, b1, enabled=False)
+    update_activity(admin, b2, enabled=False)
+
+
 def real_time(admin):
     section("6. Real time: cooldown, cross-activity expiry, cycles, pause")
     c1 = create_activity(admin, "rt-cool", capacity=1)
@@ -701,6 +814,8 @@ def stress_and_database():
         ("no duplicate fairness credits", "SELECT count(*) FROM (SELECT session_id, user_id, activity_id FROM queue_fairness_credit GROUP BY 1,2,3 HAVING count(*)>1) x"),
         ("nobody playing is marked prioritized", "SELECT count(*) FROM queue_entry WHERE prioritized AND status = 'PLAYING'"),
         ("forgiven cycles and catch-ups never negative", "SELECT count(*) FROM queue_fairness_credit WHERE forgiven_cycles < 0 OR catch_ups < 0"),
+        ("exactly one branding row", "SELECT abs(count(*) - 1) FROM branding"),
+        ("no image left behind without a reference", "SELECT count(*) FROM image i WHERE NOT EXISTS (SELECT 1 FROM branding b WHERE b.logo_image_id = i.id)"),
     ]:
         value = sql(query)
         check(f"database: {label}", value == "0", f"{value} violations")
@@ -729,6 +844,7 @@ def main():
         session = sessions_before_start(admin)
         queue_core(admin)
         fair_queue(admin)
+        board_branding_dashboard(admin)
         real_time(admin)
         admin_actions(admin)
         session_end_and_history(admin, session)
