@@ -13,7 +13,7 @@ holds the product documentation, and starts everything with Docker Compose.
 ```text
 arcade-scheduling-system/
 ├── ass-orchestrator/   Git submodule: backend (Java / Spring Boot)
-├── ass-dashboard/      Git submodule: frontend
+├── ass-dashboard/      Git submodule: frontend (React / TypeScript)
 └── docs/               Product specs, glossary, open questions, decisions
 ```
 
@@ -40,11 +40,12 @@ cp .env.example .env    # then fill in every value; .env is never committed
 docker compose up --build
 ```
 
+- **Dashboard:** http://localhost/ on this PC, and `http://<this PC's address>/` on phones on the same network
+  (port `DASHBOARD_PORT` in `.env`, 80 by default). The admin brands it (name, colour, logo) on its Branding
+  screen.
 - API and Swagger UI: http://localhost:8080/swagger
 - The first admin is created from `ADMIN_USERNAME` / `ADMIN_PASSWORD` in `.env`.
 - Data lives in the `pgdata` Docker volume. `docker compose down -v` deletes it.
-
-The dashboard service is added to `docker-compose.yml` once `ass-dashboard` contains an app.
 
 ## End-to-end test
 
@@ -65,12 +66,13 @@ starts a fresh session (ending one that is running) and ends it when done.
 python e2e/deep_e2e.py
 ```
 
-Goes through **every feature** in real time (no test clock), with 156 checks:
+Goes through **every feature** in real time (no test clock), with 181 checks:
 - authentication and cookie flags;
 - activities;
 - sessions;
 - every queue action, seats and the activity switch;
 - the fair queue: forgiven cycles, friends arriving together, admin priority;
+- the board, branding and logo uploads (including the real size limits), and the dashboard's proxy and headers;
 - cooldown, cross-activity expiry, cycles and pause;
 - admin actions and switch-off;
 - the session end and history;
@@ -79,6 +81,17 @@ Goes through **every feature** in real time (no test clock), with 156 checks:
 
 It keeps going after a failure and prints a summary. It takes about 6 minutes, ends any running session,
 restarts the backend container once, and leaves the stack resumed with no session running.
+
+### Dashboard end-to-end test
+
+```bash
+cd ass-dashboard && npm install && npx playwright install chromium   # once
+npm run e2e
+```
+
+Drives the dashboard in a real browser (Chromium) against the running stack: login, registration, admin-only
+screens, logout, staying logged in after the access cookie expires, and the branding (name, colour, contrast,
+preview, logo, tab icon, phone-sized login screen). It restores the default branding at the end.
 
 ## Documentation
 

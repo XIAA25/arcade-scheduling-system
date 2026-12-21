@@ -31,10 +31,10 @@
 | AR2 | Root Java package | Skeleton | — | **Resolved 2026-12-21:** `com.ass` |
 | AR3 | Separate `asso-security` module, or security config in `asso-rest`? | Auth | `asso-security` | **Resolved 2026-12-21:** new module `asso-security` |
 | AR4 | Authentication: login session in a cookie, or JWT (reference project: raw JWT in `Authorization`)? | Auth, real-time | Linked to AR5: SSE's `EventSource` cannot send headers, which favours an HttpOnly cookie | **Resolved 2026-12-21:** JWT in HttpOnly cookies, same origin, `SameSite=Lax`, `Secure` configurable ([accounts](./product/accounts-and-auth.md#au-d3--login-session-signed-token-in-an-httponly-cookie-adapted-for-a-lan-decided-2026-12-21)) |
-| AR5 | Real-time push: SSE or WebSocket? | Queue UI | SSE (one-way is enough, v2 proved it) | Open |
+| AR5 | Real-time push: SSE or WebSocket? | Queue UI | SSE (one-way is enough, v2 proved it) | Open. Until then the dashboard polls `GET /api/board` ([ADR-008](./decisions/ADR-008-dashboard-stack-and-theming.md)) |
 | AR6 | Facade naming `<Feature>Facade` / `<Feature>FacadeImpl` | First feature | As proposed | **Resolved 2026-12-21:** applied with `QueueFacade` / `QueueFacadeImpl` |
 | AR7 | Which module owns the currency wallet (gacha, or core because gacha and achievements both change it)? | Gacha, achievements | — | Open |
-| AR8 | Frontend technology for `ass-dashboard` | Dashboard | Not part of this task | Open |
+| AR8 | Frontend technology for `ass-dashboard` | Dashboard | Not part of this task | **Resolved 2026-12-21:** React + TypeScript + Vite + Tailwind + TanStack Query, as in the reference project ([ADR-008](./decisions/ADR-008-dashboard-stack-and-theming.md)) |
 | AR9 | Multi-tenant (one server, many arcades) or one installation per arcade? | Everything (tenant id in every table or not) | One installation per arcade | **Resolved 2026-12-21:** one installation per arcade, no tenant id |
 
 ## Backend rules

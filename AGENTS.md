@@ -12,11 +12,12 @@ installation per arcade.
 
 - `ass-orchestrator/` — backend repository. **Its own [AGENTS.md](ass-orchestrator/AGENTS.md) holds
   the backend rules** (Java contract, architecture, technical decisions).
-- `ass-dashboard/` — frontend repository.
+- `ass-dashboard/` — frontend repository. **Its own [AGENTS.md](ass-dashboard/AGENTS.md) holds the frontend
+  rules** (stack, API types, branding and colour rules).
 - `docs/` — product specs, glossary, open questions, workspace-level decisions. Start at
   [docs/index.md](docs/index.md).
-- `docker-compose.yml` — starts the database and the orchestrator (the dashboard is added once it
-  exists). Configuration comes from an uncommitted `.env`; `.env.example` is the template.
+- `docker-compose.yml` — starts the database, the orchestrator and the dashboard. Configuration comes
+  from an uncommitted `.env`; `.env.example` is the template.
 
 ## Ownership first
 
@@ -29,6 +30,7 @@ confirming it first.
 
 - Backend work (Java, SQL/Flyway, Maven, module boundaries): follow
   [ass-orchestrator/AGENTS.md](ass-orchestrator/AGENTS.md).
+- Frontend work (React, TypeScript, styling, branding): follow [ass-dashboard/AGENTS.md](ass-dashboard/AGENTS.md).
 - Before implementing a feature, read its spec in `docs/product/` and its rows in
   [open questions](docs/open-questions.md).
 - Use the [glossary](docs/glossary.md) terms in code and docs. Add a new concept there before naming it.

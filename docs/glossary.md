@@ -19,6 +19,7 @@ new word, add it here first.
 | **Cycle** | One turn of one or more players on an activity, from accepting the turn to finishing. The unit the fairness queue counts and that achievements count ("play 3 cycles of maimai"). | `Cycle` / `queue_cycle` | DECIDED |
 | **Player** | A registered user who takes part in queues. | `Player` | — |
 | **Admin** | A user with the admin role on this installation. | role `ADMIN` | PROPOSED (role-based) |
+| **Branding** | How an installation presents itself: the arcade's name, main colour and logo, set by the admin. Code: `Branding` / `/api/branding`. |
 | **Installation** | One running copy of the system: one arcade owner's docker compose. There is exactly one arcade per installation (no tenants). | — | DECIDED |
 | **Meta-game** | The gacha and the achievements together. A player opts in or out of both with **one** choice at registration. | `metaGameOptIn` / `meta_game_opt_in` | DECIDED |
 | **Login session** | A player's authenticated login. Never just "session". | — | DECIDED (consequence of "session" = evening) |
@@ -27,6 +28,7 @@ new word, add it here first.
 
 | Term | Definition |
 |------|-----------|
+| **Board** | Everything the main screen shows, read at one moment: every activity that is on with its queue, the pause, the session and the server's time. Code: `Board` / `GET /api/board`. |
 | **Queue** | The waiting line of one activity. |
 | **Round of the queue** | Everyone currently waiting gets one cycle. "Waiting a full round" is what the fairness queue tries to spare a player who played less. |
 | **Priority** | Precedence a player gets in a queue. It comes either from the fairness rules (a lower fairness count) or from an admin override (**prioritized**: front of the waiting order for the player's next turn). |
