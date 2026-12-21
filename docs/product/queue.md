@@ -266,8 +266,10 @@ mockups); the product decisions are:
   an offer, with its countdown), the **next three** in line, one button. The card does not grow as people join:
   the full queue opens in a sheet.
 - **On the board, only what changes a player's place**: "Caught up" and "Priority" chips. **Cycles tonight,
-  forgiven cycles, catch-ups and skipped turns** are in the player's details (tap a player in the queue sheet),
-  with one sentence explaining them.
+  forgiven cycles, catch-ups and skipped turns** are in the player's details (tap a player in the queue sheet):
+  numbers only.
+- **"How is the order decided?"** in the queue sheet explains the rule in four lines, with the maximum catch-up
+  the board reports. Forgiven cycles are presented as what they are for the player: counted as played, so lost.
 - **The status block shows one place**: the turn offer, else the activity being played, else the best place in
   line; the other queues the player is in follow as small chips. Same size with one queue or four.
 - **Buttons offer only what the player can do now**: Join the queue, Leave the queue, Accept my turn, Done
