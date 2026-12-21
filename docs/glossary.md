@@ -1,0 +1,65 @@
+# Glossary
+
+Use these terms in code (class, table, endpoint names) and in documentation. If a concept needs a
+new word, add it here first.
+
+> **Terminology decided 2026-12-21.** The original brief used "session" for both the evening and a
+> turn. Resolved: **session** = the evening, **cycle** = a turn, **activity** = what people queue for.
+> In older wording, "wait a full cycle" meant a full round of the queue. That is now written
+> **"a full round of the queue"**, because "cycle" means one turn only.
+
+## General
+
+| Term | Definition | Code name | Status |
+|------|-----------|-----------|--------|
+| **Session** | One gathering at a home arcade (typically an evening). Fairness counters are scoped to it. | `ArcadeSession` / `arcade_session`. Plain `Session` collides with `org.hibernate.Session`, `HttpSession` and the login session | DECIDED |
+| **Activity** | Anything people queue for: an arcade cabinet, a game, a seat, a non-arcade activity. It has a **capacity**: how many players can take part at the same time. v2 called this a "game". | `Activity` / `queue_activity` | DECIDED ("perhaps"; cheap to rename before code exists) |
+| **Cycle** | One turn of one or more players on an activity, from accepting the turn to finishing. The unit the fairness queue counts and that achievements count ("play 3 cycles of maimai"). | `Cycle` / `queue_cycle` | DECIDED |
+| **Player** | A registered user who takes part in queues. | `Player` | — |
+| **Admin** | A user with the admin role on this installation. | role `ADMIN` | PROPOSED (role-based) |
+| **Installation** | One running copy of the system: one arcade owner's docker compose. There is exactly one arcade per installation (no tenants). | — | DECIDED |
+| **Login session** | A player's authenticated login. Never just "session". | — | DECIDED (consequence of "session" = evening) |
+
+## Queue
+
+| Term | Definition |
+|------|-----------|
+| **Queue** | The waiting line of one activity. |
+| **Round of the queue** | Everyone currently waiting gets one cycle. "Waiting a full round" is what the fairness queue tries to spare a player who played less. |
+| **Priority** | Precedence a player gets in a queue. It comes either from the fairness rules (they played fewer cycles this session) or from an admin override. |
+| **Turn offer** | The moment a player is invited to play and must accept within the timeout (v2: "pending"). |
+
+## Gacha
+
+| Term | Definition |
+|------|-----------|
+| **Character** | A collectible item: image, name, description, rarity. |
+| **Pool** | All characters that exist on the installation. |
+| **Base set** | Characters uploaded by the admin. |
+| **Rarity** | A tier with a drop weight (v2: Common … Godslayer, 8 tiers). |
+| **Pull** | One gacha draw: roll a rarity, then roll **base** or **extend**. |
+| **Base roll** | The pull gives an existing character of the rolled rarity. |
+| **Extend roll** | The pull asks the player to create a new character of the rolled rarity. It joins the pool for everyone, and the creator owns it immediately. The player may skip, and then gets nothing. |
+| **Discovered** | A character that at least one player owns. **ASSUMED** definition. |
+| **Collection** | The characters a player owns, with counts. |
+| **Scrap** | Exchange owned characters for currency. |
+| **Currency** | The spendable resource. Its display name is configurable ("home-arcade-dollars"). Whether scrap currency and prestige currency are the same is OPEN. |
+
+## Achievements
+
+| Term | Definition |
+|------|-----------|
+| **Permanent achievement** | Unlocked once, kept forever. |
+| **Repeatable achievement** | Unlockable once per **run**. Reset by prestige. |
+| **Run** | The period between two prestiges. Unrelated to sessions: a run spans as many sessions as it takes. |
+| **Prestige** | An optional action, available after unlocking a configured number of repeatable achievements. It grants currency and a permanent bonus (stackable up to a limit), then resets repeatable achievements and starts a new run. |
+
+## Architecture
+
+| Term | Definition |
+|------|-----------|
+| **Orchestrator** | The single backend deployable (`ass-orchestrator`). All backend modules run inside it. |
+| **Dashboard** | The frontend (`ass-dashboard`). |
+| **Feature module** | A backend module that owns one business capability (`asso-queue`, `asso-gacha`, `asso-dinner`, `asso-achievements`). It is a candidate for later extraction into a microservice. |
+| **Facade** | An interface declared in `asso-core` through which the rest of the system uses a feature module. See [architecture](../ass-orchestrator/docs/architecture.md#feature-facades). |
+| **Port** | An interface declared in `asso-core` and implemented by an adapter module. Persistence ports are named `*CoreRepository`. |

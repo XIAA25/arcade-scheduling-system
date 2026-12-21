@@ -1,0 +1,96 @@
+# Open Questions
+
+> Started: 2026-12-21. When a question is answered, move the answer into the relevant spec or ADR,
+> mark the row **Resolved** with a link, and keep the row so history stays traceable.
+
+"Blocks" says what cannot start until the question is answered.
+
+## Workspace
+
+| # | Question | Blocks | Proposal | Status |
+|---|----------|--------|----------|--------|
+| W1 | Is the workspace root (`arcade-scheduling-system/`, compose + docs) its own git repository? | Version control of these docs | Yes: a small "workspace" repo | **Resolved 2026-12-21:** yes, as a stack repo with `ass-orchestrator` and `ass-dashboard` as submodules; all three public on GitHub (`XIAA25`), MIT licence ([ADR-001](./decisions/ADR-001-separate-repositories.md#consequences)) |
+| W2 | Where do the backend rules live? | First backend commit | — | **Resolved 2026-12-21:** inside `ass-orchestrator` ([ADR-001](./decisions/ADR-001-separate-repositories.md#consequences)) |
+| W3 | Migrate v2 data (users, gacha collections, stats) or start fresh? | Schema design | — | **Resolved 2026-12-21:** start fresh ([vision](./product/vision-and-scope.md#non-goals-for-now)) |
+
+## Terminology
+
+| # | Question | Blocks | Proposal | Status |
+|---|----------|--------|----------|--------|
+| T1 | Name for the evening vs a turn | All naming | — | **Resolved 2026-12-21:** **session** = the evening, **cycle** = a turn ([glossary](./glossary.md)) |
+| T2 | Name for "what people queue for" | All naming | — | **Resolved 2026-12-21:** **activity** ("perhaps"; cheap to rename until code exists) |
+| T3 | Is an achievement "cycle" the same as a turn? | Achievements | — | **Resolved 2026-12-21:** yes, by T1 |
+| T4 | Code name for a session: `ArcadeSession` / `arcade_session` (plain `Session` collides with `org.hibernate.Session`, `HttpSession` and the login session) | Queue schema | As proposed | **Resolved 2026-12-21:** accepted |
+
+## Architecture
+
+| # | Question | Blocks | Proposal | Status |
+|---|----------|--------|----------|--------|
+| AR1 | Database: PostgreSQL (vs MS SQL Server) | Skeleton | PostgreSQL, see [ADR-003](../ass-orchestrator/docs/decisions/ADR-003-postgresql.md) | **Resolved 2026-12-21:** PostgreSQL |
+| AR2 | Root Java package | Skeleton | — | **Resolved 2026-12-21:** `com.ass` |
+| AR3 | Separate `asso-security` module, or security config in `asso-rest`? | Auth | `asso-security` | **Resolved 2026-12-21:** new module `asso-security` |
+| AR4 | Authentication: login session in a cookie, or JWT (reference project: raw JWT in `Authorization`)? | Auth, real-time | Linked to AR5: SSE's `EventSource` cannot send headers, which favours an HttpOnly cookie | **Resolved 2026-12-21:** JWT in HttpOnly cookies, same origin, `SameSite=Lax`, `Secure` configurable ([accounts](./product/accounts-and-auth.md#au-d3--login-session-signed-token-in-an-httponly-cookie-adapted-for-a-lan-decided-2026-12-21)) |
+| AR5 | Real-time push: SSE or WebSocket? | Queue UI | SSE (one-way is enough, v2 proved it) | Open |
+| AR6 | Facade naming `<Feature>Facade` / `<Feature>FacadeImpl` | First feature | As proposed | Proposed |
+| AR7 | Which module owns the currency wallet (gacha, or core because gacha and achievements both change it)? | Gacha, achievements | — | Open |
+| AR8 | Frontend technology for `ass-dashboard` | Dashboard | Not part of this task | Open |
+| AR9 | Multi-tenant (one server, many arcades) or one installation per arcade? | Everything (tenant id in every table or not) | One installation per arcade | **Resolved 2026-12-21:** one installation per arcade, no tenant id |
+
+## Backend rules
+
+| # | Question | Blocks | Proposal | Status |
+|---|----------|--------|----------|--------|
+| BR1 | Keep "no `UNIQUE` constraints" strictly, or allow an exception for identity invariants such as usernames? | Users schema | The assistant recommends allowing it for usernames: an application-only check is a race unless it is serialised. Rule kept as written until decided | **Resolved 2026-12-21:** `UNIQUE` allowed for identity invariants ([contract 15.3](../ass-orchestrator/docs/java-contract.md#153-guardrails-kept-from-the-reference-project)) |
+| BR2 | Keep "migrations in a separate PR/branch" on a solo project? | Workflow | — | **Resolved 2026-12-21:** no, migrations ship with their code |
+| BR3 | Java 21 (same as reference project) or 25? | Skeleton | 21 | Proposed |
+
+## Product
+
+| # | Question | Blocks | Status |
+|---|----------|--------|--------|
+| P1 | Confirm the v2 behaviours assumed to stay (listed in [vision](./product/vision-and-scope.md#kept-from-v2-unless-decided-otherwise-assumed)): turn timeout, skip, one-activity-at-a-time, cooldown, pause, Discord, presence, password-reset flow, QR code | Several features | Open |
+
+## Queue
+
+| # | Question | Status |
+|---|----------|--------|
+| Q1 | Fairness scope: per activity or across all activities? | Open |
+| Q2 | How does a session start and end (admin action, calendar day, inactivity)? | Open |
+| Q3 | Starvation: how to stop a late arrival (0 sessions) from taking many consecutive turns? | Open |
+| Q4 | Multi-seat activities: individual join and seat filling, or group join? How does a shared cycle count? | Open |
+| Q5 | Does a cycle count on accept (v2) or on finish? | Open |
+| Q6 | Does the admin priority flag expire after one turn? | Open |
+| Q7 | Fairness algorithm itself | Open — "for later" |
+
+## Gacha
+
+| # | Question | Status |
+|---|----------|--------|
+| G1 | How are pulls earned now (cycles, currency only, achievements)? | Open |
+| G2 | Base roll on a rarity with no characters yet: forced extend, or re-roll? | Open |
+| G3 | Moderation of player-created characters: approval step? Admin edit/remove? | Open |
+| G4 | Can an extend be deferred? Until when? | Open |
+| G5 | Image limits (size, formats, aspect ratio) | Open |
+| G6 | Same currency for scrap and prestige? | Open |
+| G7 | Adaptive base/extend formula | Open — "for later" |
+| G8 | Base-set upload format (zip with manifest? one by one in the dashboard? v2 folder layout import?) | Open |
+
+## Achievements
+
+| # | Question | Status |
+|---|----------|--------|
+| A1 | Prestige threshold X: global or per achievement set? | Open |
+| A2 | What is the permanent prestige bonus? | Open |
+| A3 | Do permanent achievements give rewards? | Open |
+| A4 | Which metrics can conditions use besides cycles per activity? | Open |
+| A5 | Retroactive progress when an admin adds an achievement? | Open |
+| A6 | Visibility to other players (leaderboard, profiles)? | Open |
+
+## Accounts
+
+| # | Question | Status |
+|---|----------|--------|
+| AC1 | Can opt-in be changed after registration? | Open |
+| AC2 | What do opted-out players see? | Open |
+| AC3 | How is the first admin created on a fresh installation? | **Resolved 2026-12-21:** `ADMIN_USERNAME` / `ADMIN_PASSWORD` environment variables at startup |
+| AC4 | Admin as a role instead of username `admin` | Proposed |

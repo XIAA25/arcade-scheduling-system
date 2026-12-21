@@ -1,0 +1,60 @@
+# Accounts and Authentication
+
+> Recorded: 2026-12-21 · Lives in `asso-core` (users), `asso-security` (HTTP security) and `asso-rest` (endpoints) — see [architecture](../../ass-orchestrator/docs/architecture.md)
+
+## Decisions
+
+### Au-D1 — Same as v2 (DECIDED)
+
+v2 behaviour, from `app/routes/auth.py`, `app/routes/admin.py` and `app/database.py`:
+
+| Feature | v2 detail |
+|---------|-----------|
+| Register / login / logout | Username + password. bcrypt hash. Persistent session token in a cookie |
+| Forgot password | The player requests a reset. The **admin approves or denies** it. Approval produces a reset link |
+| Ban / unban | Admin |
+| Delete user | Admin |
+| Discord user ID | Optional, set by the player, used for DMs |
+
+### Au-D2 — Opt-in to gacha and achievements at registration (DECIDED)
+
+At registration the player chooses whether to take part in the **gacha** and/or the **achievements**.
+
+### Au-D3 — Login session: signed token in an HttpOnly cookie, adapted for a LAN (DECIDED 2026-12-21)
+
+The reference project's pattern: a signed JWT (HS256) in **HttpOnly** cookies, a short-lived access
+token plus a refresh token. It works with Server-Sent Events, because the browser sends cookies
+automatically and `EventSource` cannot set headers.
+
+**Adaptation (KNOWN constraint):** a home arcade is usually reached over plain HTTP
+(`http://192.168.x.x`). Browsers refuse cookies marked `Secure` over plain HTTP, and `SameSite=None`
+requires `Secure`. Copying the reference project's cookie flags as they are would make login
+impossible. So:
+
+- Dashboard and API are served from **one origin**: the dashboard proxies `/api`. No CORS is needed.
+- Cookies use `SameSite=Lax`. `Secure` is a deployment setting: off by default for LAN HTTP, on when
+  the installation is served over HTTPS.
+- With `SameSite=Lax`, cross-site `POST`/`PUT`/`DELETE` requests carry no cookie. That is the CSRF
+  protection, so state-changing endpoints must never use `GET`.
+
+Details (endpoints, lifetimes) live in the backend:
+[ADR-006](../../ass-orchestrator/docs/decisions/ADR-006-authentication.md).
+
+### Au-D4 — First admin from environment variables (DECIDED 2026-12-21)
+
+On startup, if `ADMIN_USERNAME` / `ADMIN_PASSWORD` are set and no user with that username exists,
+the orchestrator creates it with the `ADMIN` role. Nothing is overwritten if the user already
+exists.
+
+## Proposed changes
+
+### Au-P1 — Admin is a role, not the username `admin` (PROPOSED)
+
+v2 treats the user named `admin` (case-insensitive) as admin. For other installations (goal G4), the
+admin should be a role. That also allows more than one admin.
+
+## Open questions
+
+- Can a player change the gacha/achievement opt-in after registration?
+- What does an opted-out player see? (Hidden sections, or visible but disabled?)
+

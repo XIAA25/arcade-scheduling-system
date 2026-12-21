@@ -1,0 +1,8 @@
+[submodule "ass-orchestrator"]
+	path = ass-orchestrator
+	url = ../ass-orchestrator
+	branch = master
+[submodule "ass-dashboard"]
+	path = ass-dashboard
+	url = ../ass-dashboard
+	branch = master

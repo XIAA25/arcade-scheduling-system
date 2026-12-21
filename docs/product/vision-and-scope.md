@@ -1,0 +1,69 @@
+# Vision and Scope
+
+> Recorded: 2026-12-21
+
+## Why a new version
+
+v2 (`queueing-system-home-arcade-v2`, Python/FastAPI + Jinja templates + Postgres) was used a lot
+in real home arcade sessions. That is exactly why it needs replacing. **DECIDED** pains:
+
+1. **Frontend and backend live in one repository.**
+2. **Frontend and backend are one application.** Server-rendered templates, routes and business
+   logic are intertwined. There is no separate backend API and frontend client.
+3. **The code is not maintainable by its owner.** It was vibe coded. It works, but Guillaume cannot
+   confidently explain or change it. Now that people depend on it, it needs to become code he owns.
+
+## Goals
+
+| # | Goal | Status |
+|---|------|--------|
+| G1 | Separate backend (`ass-orchestrator`) and frontend (`ass-dashboard`) repositories and runtimes | DECIDED |
+| G2 | Backend in Java + Spring Boot, structured like the reference project: one deployable ("orchestrator") made of modules, any of which can later become its own microservice | DECIDED |
+| G3 | Every line explainable by its owner: small increments, documented decisions, enforced conventions | DECIDED |
+| G4 | Usable by **other people for their own home arcades**, not only Guillaume's: anything that was hard-coded for one arcade becomes admin-configurable | DECIDED |
+| G5 | Favour socialising during a home arcade session over screen time | DECIDED (drives the idle-game removal) |
+| G6 | Database schema managed by Flyway; database also stores images | DECIDED |
+| G7 | One `docker compose up` at the workspace root starts dashboard, database and backend | DECIDED |
+
+## Non-goals (for now)
+
+- **Microservices.** The system is too small. Modules stay in the orchestrator until one has a
+  concrete reason to leave (DECIDED).
+- **Multi-tenant hosting** (one server serving many arcades). **DECIDED:** one installation per
+  arcade. Each owner runs their own docker compose, so there is no tenant id anywhere in the schema.
+- **Migrating v2 data.** **DECIDED:** v3 starts with a fresh database.
+- Choosing the frontend technology. This is not part of the first task.
+
+## v2 → v3 change summary
+
+| Area | v2 behaviour | v3 behaviour | Why | Status |
+|------|-------------|--------------|-----|--------|
+| Queue order | FIFO; skipping keeps your spot only by repeatedly pressing skip | **Fairness queue**: players who played fewer **cycles** this session get priority | Someone who went to socialise should not wait a full extra round of the queue | DECIDED (algorithm OPEN) |
+| Fairness metric | Play **time** | Number of **cycles** (turns) | Cycles are what players perceive as "a turn" | DECIDED |
+| Activity capacity | One player per game. Multi-seat activities were faked as several "games" (`Stream Seat 1/2/3`) | An activity can have **several simultaneous players** | Real multi-seat games and activities | DECIDED |
+| Admin queue tools | Kick, remove, bump up/down, set playing, add to queue | Kick (from queue or from playing), add to queue, set as playing, **set priority** | Manual reordering is replaced by the fairness rules plus an explicit priority override | DECIDED |
+| Player swap | Players could swap with someone below them | **Removed** | Conflicts with the fairness ordering | DECIDED |
+| Gacha pool | Fixed and hand-curated (images + `gacha_config.py`) | Admin uploads a **base set** (100–300). Players **extend** the pool with their own characters | Curating ~800 characters alone takes too long. A pool built by the friend group is something they own | DECIDED |
+| Gacha trading | Two-sided trade flow | **Removed** | Trading let some players grow their collection too fast | DECIDED |
+| Scrapping | Scrap duplicates for shards, buy pulls | **Kept**. Economy values become admin settings | — | DECIDED |
+| Idle game (Crystal Mine) | Mini-game that earned pulls | **Removed** | Very popular, but it pulled people into their phones instead of socialising | DECIDED |
+| Achievements | None | **Permanent** and **repeatable (per run)** achievements, plus **prestige** | Replaces the idle game. Pushes players to try other games, which spreads the queues | DECIDED (details OPEN) |
+| Dinner poll | Voting + ordering | Same. Improvements come later | — | DECIDED |
+| Registration | Username + password | Same, plus **opt-in to gacha / achievements** at registration | Not everyone wants the meta-game | DECIDED |
+| Admin identity | Username `admin` (case-insensitive) | Role-based admin | Needed for other installations | PROPOSED |
+| Settings | Python constants in `config.py` | Admin-managed settings stored in the database, including UI customisation | G4 | DECIDED (list OPEN) |
+
+## Kept from v2 unless decided otherwise (ASSUMED)
+
+These v2 features were not mentioned for v3. They are assumed to stay. Confirm them before building
+on them (see [open questions](../open-questions.md)):
+
+- Turn acceptance with a timeout, skip, skip counter
+- "One active activity at a time per player": a player busy on one activity is passed over in other queues but keeps their place
+- Courtesy cooldown after finishing when nobody is waiting
+- Global pause of all queues
+- Optional Discord DM when your turn starts, and for dinner reminders
+- Presence tracking ("active today"), used by the dinner poll
+- Admin-approved password reset, ban/unban, delete user
+- Real-time push of state changes to all connected screens (v2: Server-Sent Events)
+- QR code to join from a phone

@@ -1,0 +1,48 @@
+# Settings and Administration
+
+> Recorded: 2026-12-21
+
+## Decisions
+
+### S-D1 — Existing settings stay (DECIDED)
+
+### S-D2 — More admin-configurable settings, including UI customisation (DECIDED)
+
+The system must be usable by other home arcade owners (goal G4). Admins get more settings, including
+customising the UI and configuring content such as achievements. The exact list is decided during
+implementation.
+
+## Inventory of v2 settings (all hard-coded in v2)
+
+Source: v2 `app/config.py` and `app/gacha_config.py`. Each item needs a decision: **runtime admin
+setting** (stored in the database, editable in the dashboard) or **deployment setting** (environment
+variable in docker compose).
+
+| v2 constant | Meaning | Proposed home |
+|-------------|---------|---------------|
+| `GAME_NAMES` | Activity list | Admin setting (activities, with capacity) |
+| `TURN_TIMEOUT_SECONDS` | Time to accept a turn | Admin setting |
+| `COURTESY_COOLDOWN_SECONDS` | Rejoin cooldown | Admin setting |
+| `GACHA_MINUTES_PER_PULL` | Pull earning rate | Admin setting (the earning model changes; see gacha) |
+| `GACHA_RARITY_WEIGHTS` | Rarity drop weights | Admin setting |
+| Scrap values / pull cost / non-scrappable rarities | Economy | Admin setting |
+| `PRESENCE_ACTIVE_WINDOW_SECONDS` | "Active" window | Admin setting |
+| `DINNER_VOTING_WINDOW_SECONDS`, `DINNER_ORDERING_WINDOW_SECONDS` | Dinner deadlines | Admin setting |
+| `DINNER_OPTIONS`, `DINNER_RANK_FIELDS` | Restaurants | Admin setting |
+| `APP_TIMEZONE` | Display timezone | Deployment setting (env) |
+| `BASE_URL` / QR URL | Public URL for QR code | Deployment setting (env) |
+| `DISCORD_BOT_TOKEN` | Discord bot secret | Deployment setting (env). **Never** stored in DB settings or committed |
+| `SERVER_PORT` | Port | Deployment setting (env) |
+
+## New in v3 (DECIDED in principle, list OPEN)
+
+- Currency display name ("home-arcade-dollars")
+- Achievement definitions, prestige threshold, bonus and stack limit
+- UI customisation (examples, **not decided**: arcade name, logo, colours)
+- Gacha base set upload and character management
+
+## Open questions
+
+- Which UI elements are customisable?
+- Do settings changes apply immediately to running queues (for example, a capacity change while
+  players are playing)?

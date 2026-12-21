@@ -1,0 +1,10 @@
+# Local configuration and secrets
+.env
+.env.local
+
+# Editor and operating-system files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
