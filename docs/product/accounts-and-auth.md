@@ -19,6 +19,8 @@ v2 behaviour, from `app/routes/auth.py`, `app/routes/admin.py` and `app/database
 ### Au-D2 — Opt-in to gacha and achievements at registration (DECIDED)
 
 At registration the player chooses whether to take part in the **gacha** and/or the **achievements**.
+Both choices are **required** in the registration request: there is no silent default (implemented
+in step 1).
 
 ### Au-D3 — Login session: signed token in an HttpOnly cookie, adapted for a LAN (DECIDED 2026-12-21)
 
