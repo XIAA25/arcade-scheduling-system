@@ -48,7 +48,7 @@
 
 | # | Question | Blocks | Status |
 |---|----------|--------|--------|
-| P1 | Confirm the v2 behaviours assumed to stay (listed in [vision](./product/vision-and-scope.md#kept-from-v2-unless-decided-otherwise-assumed)): turn timeout, skip, one-activity-at-a-time, cooldown, pause, Discord, presence, password-reset flow, QR code | Several features | Open |
+| P1 | Confirm the v2 behaviours assumed to stay (listed in [vision](./product/vision-and-scope.md#kept-from-v2-unless-decided-otherwise-assumed)): turn timeout, skip, one-activity-at-a-time, cooldown, pause, Discord, presence, password-reset flow, QR code | Several features | **Resolved 2026-12-21:** all kept. Turn offer, skip and one-activity-at-a-time are implemented; cooldown and pause come next; Discord later |
 
 ## Queue
 
@@ -61,7 +61,7 @@
 | Q5 | Does a cycle count on accept (v2) or on finish? | Open |
 | Q6 | Does the admin priority flag expire after one turn? | Open |
 | Q7 | Fairness algorithm itself | Open — "for later" |
-| Q8 | What happens to waiting/playing players when an activity is switched off, or its capacity is lowered below the number playing? | Open (joining step) |
+| Q8 | What happens to waiting/playing players when an activity is switched off, or its capacity is lowered below the number playing? | **Resolved 2026-12-21:** switch-off ends plays (as if kicked) and empties the queue; a lower capacity only stops new offers ([queue Q-D8](./product/queue.md#q-d8--switching-an-activity-off-decided-2026-12-21-implemented)) |
 
 ## Gacha
 

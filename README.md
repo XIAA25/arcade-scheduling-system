@@ -46,6 +46,18 @@ docker compose up --build
 
 The dashboard service is added to `docker-compose.yml` once `ass-dashboard` contains an app.
 
+## End-to-end test
+
+With the stack running (`docker compose up`), from the workspace root:
+
+```bash
+python e2e/queue_e2e.py
+```
+
+It drives the real backend over HTTP: a functional scenario of the queue, then a concurrent stress run
+with invariant checks. It reads the admin credentials from `.env`. Standard library only, nothing to
+install. It creates `e2e…` players and activities, and switches its activities off at the end.
+
 ## Documentation
 
 Start at [docs/index.md](docs/index.md).

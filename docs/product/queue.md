@@ -76,9 +76,45 @@ reordering would fight the algorithm.
 The order activities are listed in is a **per-player preference**, in each player's settings. It is not
 an admin setting. It will be built in a later step.
 
-## Carried over from v2 (ASSUMED — confirm)
+### Q-D7 — FIFO queue with turn offers, seats and cycles (DECIDED 2026-12-21, implemented)
 
-Source: v2 `docs/queue-system.md` and `app/services/queue_service.py`.
+The fairness algorithm (Q-D1) comes later. Until then the queue is first-in, first-out, as in v2.
+
+| Action | Rule |
+|--------|------|
+| Join | Back of the queue. A free seat is offered right away; the player still has to accept |
+| Turn offer | Every free seat goes to the first waiting player who is not busy elsewhere. Busy = holding an offer or playing on another activity; busy players keep their place |
+| Accept | Within the accept timeout (global, 120 s by default; an admin setting later). Starts the play timer and resets the skip counter |
+| Skip / timeout | Behind the next waiting player who can play, skip counter +1. If nobody else can play, the player leaves the queue. An expired offer is handled exactly like a skip |
+| Leave | While waiting, or to decline an offer. Not while playing |
+| Done | Ends the play. The player is out of the queue and rejoins themselves |
+
+- **Seats:** an activity has *capacity* seats, taken by players holding an offer or playing. Lowering the
+  capacity below the players on it changes nothing for them. It only stops new offers until enough seats
+  are free (Q8).
+- **Cycles and play time:** when a play ends, its duration is compared with the activity's minimum cycle
+  time **as set at that moment**. A play that reaches it counts as one cycle and its time counts. A
+  shorter play is kept in the history but counts for nothing. Every play is stored. Cycle counts and play
+  time are derived from the plays that counted, so they can be grouped by session later.
+- **Visibility:** every logged-in player sees, per activity that is on:
+  - who plays, with their start time;
+  - who holds an offer, with its deadline;
+  - the waiting order, with skip counters;
+  - the server's time, so phone timers are correct;
+  - "m/n" in the activity list (m = players playing).
+- **Live updates** (push to phones) are a later step. Until then, clients poll the queue.
+
+### Q-D8 — Switching an activity off (DECIDED 2026-12-21, implemented)
+
+Switching an activity off ends every play on it, as if the players were kicked: the play is recorded and
+counts if it reached the minimum cycle time. Its waiting players and offers are removed from the queue.
+
+## Carried over from v2 (CONFIRMED 2026-12-21)
+
+Source: v2 `docs/queue-system.md` and `app/services/queue_service.py`. All confirmed to stay. Turn offer,
+skip, skip counter, one active activity per player and the re-check on finish are implemented (Q-D7).
+**Courtesy cooldown and global pause come in the next iteration.** The pause blocks every queue action,
+for admins too, and pauses all timers. Discord notifications come later.
 
 | Behaviour | v2 detail |
 |-----------|-----------|
@@ -106,5 +142,5 @@ See [open questions → Queue](../open-questions.md#queue). Summary:
 - When does a cycle count: on accept (v2 incremented on accept) or on finish?
 - Does the admin "priority" flag expire after one turn?
 - Which of the carried-over behaviours above stay?
-- What happens to players who are waiting or playing when the admin switches an activity off, or
-  lowers its capacity below the number currently playing? (Needed for the joining step.)
+- ~~What happens when the admin switches an activity off or lowers its capacity?~~ **Resolved:** Q-D8,
+  and the seats rule in Q-D7.
