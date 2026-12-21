@@ -426,14 +426,14 @@ def fair_queue(admin):
 
     first, second = player("ff1"), player("ff2")
     view = first.call("POST", q(fair, "join")).body
-    check("a late arrival goes first, with the gap beyond 2 below the pace (5) forgiven",
+    check("a late arrival goes first, with the gap beyond 1 below the pace (5) forgiven",
           names(view["waiting"]) == [first.username, ann.username]
-          and view["waiting"][0]["cycles"] == 0 and view["waiting"][0]["forgivenCycles"] == 3
+          and view["waiting"][0]["cycles"] == 0 and view["waiting"][0]["forgivenCycles"] == 4
           and view["waiting"][0]["catchUps"] == 1, view)
     view = second.call("POST", q(fair, "join")).body
     check("a friend arriving right after is forgiven the same and goes behind the first (order of arrival)",
           names(view["waiting"]) == [first.username, second.username, ann.username]
-          and [entry["forgivenCycles"] for entry in view["waiting"]] == [3, 3, 0], view)
+          and [entry["forgivenCycles"] for entry in view["waiting"]] == [4, 4, 0], view)
     view = admin.call("POST", admin_q(fair, "prioritize", ann)).body
     check("the admin prioritizes Ann: front of the waiting order, marked",
           names(view["waiting"]) == [ann.username, first.username, second.username]

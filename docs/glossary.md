@@ -33,7 +33,7 @@ new word, add it here first.
 | **Fairness count** | What the fair queue orders by, per player, activity and session: **cycles + forgiven cycles**. Lower goes first; equal counts keep first-in, first-out. |
 | **Pace** | Per activity and session: the highest fairness count any player reached on it this session, whether or not they are on it now. "Nobody joins more than K behind the evening's pace." |
 | **Forgiven cycles** | Cycles the system adds to a player's fairness count when they join more than the maximum catch-up behind the activity's **pace**. They are never played back. Only go up during a session. Code: `forgivenCycles`. |
-| **Maximum catch-up** | *K*: how many cycles behind the pace a joining player can be counted. Bounds a catch-up to about K extra turns. Default 2. Code: `ass.queue.max-catch-up-cycles`. |
+| **Maximum catch-up** | *K*: how many cycles behind the pace a joining player can be counted. Bounds a catch-up to about K extra turns. Default 1. Code: `ass.queue.max-catch-up-cycles`. |
 | **Fairness credit** | What the fair queue stores per player, activity and session besides the cycles: the forgiven cycles and the catch-up counter. Code: `FairnessCredit` / table `queue_fairness_credit`. |
 | **Catch-up** | Joining in front of at least one waiting player because of a lower fairness count. Counted per player and shown for transparency; the queue never uses the counter. Code: `catchUps`. |
 | **Turn offer** | The moment a player is invited to play and must accept within the timeout (v2: "pending"). |

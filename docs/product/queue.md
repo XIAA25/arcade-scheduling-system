@@ -189,9 +189,11 @@ The queue orders by the **fairness count** = cycles + forgiven cycles.
 **On every join** (and admin add):
 
 1. The activity's **pace** is the highest fairness count any player reached on it **this session, whether or
-   not they are on it now**. If the player's count is more than **K** (maximum catch-up, default 2) below the
+   not they are on it now**. If the player's count is more than **K** (maximum catch-up, **default 1**) below the
    pace, their forgiven cycles go up until they are exactly K below it. In one sentence: *nobody joins more
-   than K behind the evening's pace.*
+   than K behind the evening's pace.* K was 2 at first; 1 was decided 2026-12-21 after an outside review of the
+   rule, to be tried on real evenings. It is the property `ass.queue.max-catch-up-cycles` (an admin setting
+   later).
 2. They go in front of the first waiting player with a **higher** count, but never in front of a prioritized
    player. With an equal count they go behind (first-in, first-out).
 
@@ -203,10 +205,11 @@ have played less than the maimai regulars and get priority there. A total count 
 would discourage spreading over several games, which the achievements encourage.
 
 **Why the cap K (Q3):** with "fewest cycles first" alone, a player arriving at 22:00 with 0 cycles against
-regulars at 10 would take 10 turns in a row. With K = 2 they are counted as 8: two catch-up turns, then normal
-turns. The forgiven 8 are never played back.
+regulars at 10 would take 10 turns in a row. With K = 1 they are counted as 9: one catch-up turn, then normal
+turns. The forgiven 9 are never played back.
 
-**Why the evening's pace** (decided after two earlier versions, each found unfair in simulation):
+**Why the evening's pace** (decided after two earlier versions, each found unfair in simulation; their numbers
+use K = 2, the value at the time):
 
 - *The lowest count among the players present* (first version): friends arriving together compare with each
   other's forgiven counts. With regulars at 10, the first is forgiven 8, the second 6 and the third 4, so they
@@ -225,20 +228,20 @@ What this gives up, knowingly: "fewest *real* cycles first" when the leaders are
 (0 cycles) alone are both far behind the pace, so they take turns in arrival order; and A and B coming back
 with 20 real cycles go in front of C and D with 10. The forgiven counter in the queue view shows why.
 
-**Scenarios** (one seat, K = 2):
+**Scenarios** (one seat, K = 1):
 
-- **Reference scenario (Q-D1):** A, B, D at 5, C comes back with 3. C is only 2 behind: nothing forgiven, C goes
-  first and gets back both turns, interleaved with the others.
-- **Late arrival:** regulars at 10, Nora joins with 0: 8 forgiven, two catch-up turns, then normal turns.
+- **Reference scenario (Q-D1):** A, B, D at 5, C comes back with 3. C is counted as 4 (1 forgiven) and goes
+  first: C gets back one of the two missed turns without waiting a full round, then takes turns normally.
+- **Late arrival:** regulars at 10, Nora joins with 0: 9 forgiven, one catch-up turn, then normal turns.
 - **Leaving repeatedly:** C plays Wacca and comes back to maimai one cycle at a time. Each time C is behind,
   so C goes in front each time. What C gives up is the forgiven part: C is never paid back more than K at once.
 - **Players who left still set the pace:** A and B reach 10 and leave; C (5) and D (5) come back and E joins
-  with 0. All three are measured against the pace (10): C and D are counted as 8, E as 8, and they take turns
+  with 0. All three are measured against the pace (10): C and D are counted as 9, E as 9, and they take turns
   in arrival order. When A and B come back, they are the ones behind the pace and get the catch-up; E gets no
   second one.
 - **Several catch-ups in one evening** are still possible, but only by falling behind the pace again (for
-  example leaving repeatedly), each time at most K extra turns. If this feels too generous after a real
-  evening, lower K.
+  example leaving repeatedly), each time at most K extra turns. K is the dial if this feels too generous or
+  too strict after real evenings.
 
 **Admin priority (Q6):** see Q-D4. It lasts for the player's next turn only.
 
