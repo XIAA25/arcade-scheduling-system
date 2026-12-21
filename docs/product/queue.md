@@ -54,6 +54,28 @@ The admin can:
 **Why:** fairness rules and the explicit priority override replace manual ordering. Ad-hoc
 reordering would fight the algorithm.
 
+### Q-D5 — Activities are configured by the admin (DECIDED 2026-12-21, implemented)
+
+| Field | Meaning | Rule |
+|-------|---------|------|
+| id | Database id. Later referenced by achievements and cycle history | Generated |
+| Name | Display name | 1–50 characters, trimmed, **unique ignoring case** |
+| Capacity | How many players take part at the same time (the *n* of "m/n") | 1–100 |
+| Minimum cycle time | Seconds a turn must last before it counts as a cycle. Covers a turn accepted by mistake and left right away | 0–3600 seconds; 0 counts immediately |
+| On/off | On: visible to players. Off: hidden. The admin can switch it as often as they like | New activities start **on** |
+
+- **Activities are never deleted**, only switched off. Cycle history and achievements will reference
+  their id.
+- **Visibility:** logged-in players see only the activities that are on: id, name and capacity.
+  Everything else (activities that are off, minimum cycle time, creating and editing) is admin-only.
+- The current number of players (the *m* of "m/n") arrives with the joining step.
+- Until per-player ordering exists (Q-D6), lists are sorted alphabetically.
+
+### Q-D6 — Each player chooses the order of activities (DECIDED 2026-12-21, later)
+
+The order activities are listed in is a **per-player preference**, in each player's settings. It is not
+an admin setting. It will be built in a later step.
+
 ## Carried over from v2 (ASSUMED — confirm)
 
 Source: v2 `docs/queue-system.md` and `app/services/queue_service.py`.
@@ -84,3 +106,5 @@ See [open questions → Queue](../open-questions.md#queue). Summary:
 - When does a cycle count: on accept (v2 incremented on accept) or on finish?
 - Does the admin "priority" flag expire after one turn?
 - Which of the carried-over behaviours above stay?
+- What happens to players who are waiting or playing when the admin switches an activity off, or
+  lowers its capacity below the number currently playing? (Needed for the joining step.)
