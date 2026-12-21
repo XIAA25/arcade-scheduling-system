@@ -57,7 +57,11 @@ See [ADR-004](../../ass-orchestrator/docs/decisions/ADR-004-images-in-database.m
 - The created character gets the **rolled** rarity. The creator does not choose it.
 - "Discovered" means at least one player owns the character.
 - Rarity tiers and weights stay configurable. v2 default: Common 40%, Uncommon 30%, Rare 17%, Epic 8%,
-  Legendary 3%, Uber 1.25%, Godlike 0.5%, Godslayer 0.25%.
+  Legendary 3%, Uber 1.25%, Godlike 0.5%, Godslayer 0.25%. **Queueing-System-v3 adds a ninth, hidden
+  tier "F"** (weight 0.001, Common lowered to 39.999).
+- Queueing-System-v3 defines **about 1,000 characters** in code (anime, Pokémon, Touhou, games…). The
+  admin's base set (100–300) could be a selection from them. To decide in the gacha step.
+- The admin can **gift pulls and shards** to a player (v2 and v3).
 - Undiscovered characters stay hidden in the collection view (v2 showed "?").
 
 ## Open questions

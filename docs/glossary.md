@@ -10,6 +10,8 @@ new word, add it here first.
 
 ## General
 
+**The ASS** (Arcade Scheduling System) is the name of the system itself (decided 2026-12-21). "v3" means its predecessor, Queueing-System-v3; "v2" means the earlier Python version.
+
 | Term | Definition | Code name | Status |
 |------|-----------|-----------|--------|
 | **Session** | One gathering at a home arcade (typically an evening). Fairness counters are scoped to it. | `ArcadeSession` / `arcade_session`. Plain `Session` collides with `org.hibernate.Session`, `HttpSession` and the login session | DECIDED |

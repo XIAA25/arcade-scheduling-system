@@ -21,7 +21,8 @@ variable in docker compose).
 | v2 constant | Meaning | Proposed home |
 |-------------|---------|---------------|
 | `GAME_NAMES` | Activity list | **Implemented:** admin-managed activities (name, capacity, minimum cycle time, on/off). See [queue Q-D5](./queue.md#q-d5--activities-are-configured-by-the-admin-decided-2026-12-21-implemented) |
-| `TURN_TIMEOUT_SECONDS` | Time to accept a turn | Admin setting |
+| `TURN_TIMEOUT_SECONDS` | Time to accept a turn | Admin setting. Implemented as configuration (`ass.queue.turn-offer-timeout`, 120 s) until settings exist |
+| `CROSS_GAME_TURN_TIMEOUT_SECONDS` (v3 only) | Time to accept an offer while playing elsewhere | Admin setting. Implemented as configuration (`ass.queue.cross-activity-turn-offer-timeout`, 30 s) until settings exist |
 | `COURTESY_COOLDOWN_SECONDS` | Rejoin cooldown | Admin setting |
 | `GACHA_MINUTES_PER_PULL` | Pull earning rate | Admin setting (the earning model changes; see gacha) |
 | `GACHA_RARITY_WEIGHTS` | Rarity drop weights | Admin setting |
@@ -34,7 +35,14 @@ variable in docker compose).
 | `DISCORD_BOT_TOKEN` | Discord bot secret | Deployment setting (env). **Never** stored in DB settings or committed |
 | `SERVER_PORT` | Port | Deployment setting (env) |
 
-## New in v3 (DECIDED in principle, list OPEN)
+## Already in Queueing-System-v3 (the real predecessor)
+
+v3 already stores most of these settings in the database, editable by the admin (`turnTimeoutSeconds`,
+`courtesyCooldownSeconds`, `gachaSecondsPerPull`, `presenceActiveWindowSeconds`, the dinner windows,
+**`appName`**, `crossGameTurnTimeoutSeconds`, the shard configuration, restaurants, games). Its admin can
+also **gift pulls and shards** to a player. These are assumed to stay.
+
+## New in this version (DECIDED in principle, list OPEN)
 
 - Currency display name ("home-arcade-dollars")
 - Achievement definitions, prestige threshold, bonus and stack limit

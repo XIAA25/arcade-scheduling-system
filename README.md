@@ -1,8 +1,8 @@
-# Arcade Scheduling System
+# The ASS: Arcade Scheduling System
 
 A queueing system for home arcades: players join activity queues from their phones, and the system
 decides fairly who plays next. Optional meta-games (an extendable gacha, achievements with prestige)
-and a dinner poll are included. Version 3 of
+and a dinner poll are included. Successor of Queueing-System-v3 (private repository), which followed
 [queueing-system-home-arcade-v2](https://github.com/XIAA25/queueing-system-home-arcade-v2).
 
 This is the **stack repository**. It pins compatible backend and frontend commits as Git submodules,
@@ -45,6 +45,18 @@ docker compose up --build
 - Data lives in the `pgdata` Docker volume. `docker compose down -v` deletes it.
 
 The dashboard service is added to `docker-compose.yml` once `ass-dashboard` contains an app.
+
+## End-to-end test
+
+With the stack running (`docker compose up`), from the workspace root:
+
+```bash
+python e2e/queue_e2e.py
+```
+
+It drives the real backend over HTTP: a functional scenario of the queue, then a concurrent stress run
+with invariant checks. It reads the admin credentials from `.env`. Standard library only, nothing to
+install. It creates `e2e…` players and activities, and switches its activities off at the end.
 
 ## Documentation
 

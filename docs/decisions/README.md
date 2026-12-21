@@ -13,6 +13,7 @@ feature documents under [`../product/`](../product/vision-and-scope.md).
 | [ADR-004](../../ass-orchestrator/docs/decisions/ADR-004-images-in-database.md) | Images stored in the database | backend | Accepted |
 | [ADR-005](../../ass-orchestrator/docs/decisions/ADR-005-reference-conventions.md) | Java 21 / Spring Boot / Flyway, with the reference project conventions | backend | Accepted |
 | [ADR-006](../../ass-orchestrator/docs/decisions/ADR-006-authentication.md) | Authentication: signed tokens in HttpOnly cookies, adapted for a LAN | backend | Accepted |
+| [ADR-007](../../ass-orchestrator/docs/decisions/ADR-007-single-queue-lock.md) | One lock for all queue changes | backend | Accepted |
 
 ADR numbers are global across both locations. Take the next free number.
 

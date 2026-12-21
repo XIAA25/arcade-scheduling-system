@@ -21,6 +21,7 @@
 | T2 | Name for "what people queue for" | All naming | — | **Resolved 2026-12-21:** **activity** ("perhaps"; cheap to rename until code exists) |
 | T3 | Is an achievement "cycle" the same as a turn? | Achievements | — | **Resolved 2026-12-21:** yes, by T1 |
 | T4 | Code name for a session: `ArcadeSession` / `arcade_session` (plain `Session` collides with `org.hibernate.Session`, `HttpSession` and the login session) | Queue schema | As proposed | **Resolved 2026-12-21:** accepted |
+| T5 | The real predecessor is called Queueing-System-**v3**, and these documents also call the new system "v3". Rename the new system (for example "v4") and turn the "v2" references into "v3"? | Clarity of every document | — | **Resolved 2026-12-21:** the new system is called **the ASS** (no v4). \"v3\" means the predecessor; \"v2\" references stay, since they cite Python v2 code |
 
 ## Architecture
 
@@ -48,7 +49,7 @@
 
 | # | Question | Blocks | Status |
 |---|----------|--------|--------|
-| P1 | Confirm the v2 behaviours assumed to stay (listed in [vision](./product/vision-and-scope.md#kept-from-v2-unless-decided-otherwise-assumed)): turn timeout, skip, one-activity-at-a-time, cooldown, pause, Discord, presence, password-reset flow, QR code | Several features | Open |
+| P1 | Confirm the v2 behaviours assumed to stay (listed in [vision](./product/vision-and-scope.md#kept-from-v2-unless-decided-otherwise-assumed)): turn timeout, skip, one-activity-at-a-time, cooldown, pause, Discord, presence, password-reset flow, QR code | Several features | **Resolved 2026-12-21:** all kept. Turn offer, skip and one-activity-at-a-time are implemented; cooldown and pause come next; Discord later |
 
 ## Queue
 
@@ -61,7 +62,7 @@
 | Q5 | Does a cycle count on accept (v2) or on finish? | Open |
 | Q6 | Does the admin priority flag expire after one turn? | Open |
 | Q7 | Fairness algorithm itself | Open — "for later" |
-| Q8 | What happens to waiting/playing players when an activity is switched off, or its capacity is lowered below the number playing? | Open (joining step) |
+| Q8 | What happens to waiting/playing players when an activity is switched off, or its capacity is lowered below the number playing? | **Resolved 2026-12-21:** switch-off ends plays (as if kicked) and empties the queue; a lower capacity only stops new offers ([queue Q-D8](./product/queue.md#q-d8--switching-an-activity-off-decided-2026-12-21-implemented)) |
 
 ## Gacha
 

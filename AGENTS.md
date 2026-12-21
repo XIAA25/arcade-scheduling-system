@@ -6,7 +6,8 @@ Follow explicit user instructions first, then the nearest AGENTS.md (a repositor
 takes precedence inside that repository), then relevant skills and global defaults. Keep
 non-conflicting rules and platform/tool constraints.
 
-Home arcade queueing system, version 3 (successor of `queueing-system-home-arcade-v2`). One
+Home arcade queueing system, called **the ASS** (Arcade Scheduling System). Successor of Queueing-System-v3,
+which itself followed the Python `queueing-system-home-arcade-v2`. One
 installation per arcade.
 
 - `ass-orchestrator/` — backend repository. **Its own [AGENTS.md](ass-orchestrator/AGENTS.md) holds
