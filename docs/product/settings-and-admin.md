@@ -20,7 +20,7 @@ variable in docker compose).
 
 | v2 constant | Meaning | Proposed home |
 |-------------|---------|---------------|
-| `GAME_NAMES` | Activity list | Admin setting (activities, with capacity) |
+| `GAME_NAMES` | Activity list | **Implemented:** admin-managed activities (name, capacity, minimum cycle time, on/off). See [queue Q-D5](./queue.md#q-d5--activities-are-configured-by-the-admin-decided-2026-12-21-implemented) |
 | `TURN_TIMEOUT_SECONDS` | Time to accept a turn | Admin setting |
 | `COURTESY_COOLDOWN_SECONDS` | Rejoin cooldown | Admin setting |
 | `GACHA_MINUTES_PER_PULL` | Pull earning rate | Admin setting (the earning model changes; see gacha) |
@@ -40,6 +40,7 @@ variable in docker compose).
 - Achievement definitions, prestige threshold, bonus and stack limit
 - UI customisation (examples, **not decided**: arcade name, logo, colours)
 - Gacha base set upload and character management
+- **Per-player** preference: the order activities are listed in ([queue Q-D6](./queue.md#q-d6--each-player-chooses-the-order-of-activities-decided-2026-12-21-later))
 
 ## Open questions
 
