@@ -12,21 +12,29 @@ The system must be usable by other home arcade owners (goal G4). Admins get more
 customising the UI and configuring content such as achievements. The exact list is decided during
 implementation.
 
-### S-D3 — Branding: name, main colour and logo (DECIDED 2026-12-21, implemented)
+### S-D3 — Branding: name, two colours and logo (DECIDED 2026-12-21, implemented)
 
-The admin brands the installation from the dashboard (Branding screen); every screen follows it, including the
-login screen.
+The admin brands the installation from the dashboard (Branding screen, with live previews in both themes); every
+screen follows it, including the login screen.
 
 | Setting | Rule | Default |
 |---------|------|---------|
 | Name | 1-40 characters, trimmed. Shown in the header and as the browser tab title | Arcade Scheduling System |
-| Main colour | `#rrggbb`. Every other shade is derived from it; text on it is black or white, whichever contrasts more | `#2563eb` (blue) |
-| Logo | PNG, JPEG or WebP, at most 1 MB, type checked from the file's bytes. **No SVG** (an SVG can carry scripts). Shown in the header, on the login screen and as the tab icon | none |
+| Primary colour | `#rrggbb`. What players act on: main buttons, "your turn", their status | `#2563eb` (blue) |
+| Secondary colour | `#rrggbb`. Information accents: catch-ups, the player's own row, links | `#5b4bff` (indigo) |
+| Logo | PNG, JPEG or WebP, at most **5 MB** (it stays in the installation's own database and network), type checked from the file's bytes. **No SVG** (an SVG can carry scripts). Shown in the header, on the login screen and as the tab icon | none |
 
+- Shades and the text colour on each brand colour are derived (black or white, whichever contrasts more), so any
+  colour stays readable.
 - Anyone can read the branding (`GET /api/branding`): the login screen needs it before anyone is logged in.
 - Only admins change it. A replaced or removed logo is deleted. Images are stored in the database (ADR-004).
-- A second colour and dark/light themes may come later (DECIDED: later).
-- How the dashboard applies it: [ADR-008](../decisions/ADR-008-dashboard-stack-and-theming.md).
+- How the dashboard applies it: [ADR-008](../decisions/ADR-008-dashboard-stack-and-theming.md) and
+  `ass-dashboard/DESIGN.md`.
+
+### S-D4 — Each player picks their theme (DECIDED 2026-12-21, implemented)
+
+Light, dark, or **the same as their device** (the default), from the theme menu in the header. Kept on their
+device only (`localStorage`); the backend never knows it. The brand colours are the same in both themes.
 
 ## Inventory of v2 settings (all hard-coded in v2)
 
@@ -62,12 +70,12 @@ also **gift pulls and shards** to a player. These are assumed to stay.
 
 - Currency display name ("home-arcade-dollars")
 - Achievement definitions, prestige threshold, bonus and stack limit
-- UI customisation: **implemented** for name, main colour and logo (S-D3); more later
+- UI customisation: **implemented** for name, two colours and logo (S-D3), and each player's theme (S-D4)
 - Gacha base set upload and character management
 - **Per-player** preference: the order activities are listed in ([queue Q-D6](./queue.md#q-d6--each-player-chooses-the-order-of-activities-decided-2026-12-21-later))
 
 ## Open questions
 
-- ~~Which UI elements are customisable?~~ Name, main colour and logo for now (S-D3).
+- ~~Which UI elements are customisable?~~ Name, two colours and logo (S-D3); the theme per player (S-D4).
 - Do settings changes apply immediately to running queues (for example, a capacity change while
   players are playing)?

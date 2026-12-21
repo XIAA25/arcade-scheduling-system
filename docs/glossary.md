@@ -4,7 +4,8 @@ Use these terms in code (class, table, endpoint names) and in documentation. If 
 new word, add it here first.
 
 > **Terminology decided 2026-12-21.** The original brief used "session" for both the evening and a
-> turn. Resolved: **session** = the evening, **cycle** = a turn, **activity** = what people queue for.
+> turn. Resolved: **session** = the evening, **cycle** = a turn, **activity** = what people queue for. A session
+> is called an **event** on screen (decided later the same day: it may be an afternoon).
 > In older wording, "wait a full cycle" meant a full round of the queue. That is now written
 > **"a full round of the queue"**, because "cycle" means one turn only.
 
@@ -14,12 +15,13 @@ new word, add it here first.
 
 | Term | Definition | Code name | Status |
 |------|-----------|-----------|--------|
-| **Session** | One gathering at a home arcade (typically an evening). Fairness counters are scoped to it. | `ArcadeSession` / table `queue_arcade_session` (owned by the queue feature). Plain `Session` collides with `org.hibernate.Session`, `HttpSession` and the login session | DECIDED |
+| **Session** | One gathering at a home arcade, often an evening. Fairness counters are scoped to it. **On screen it is an "event"** ("Start the event"), never an "evening": it may be an afternoon. | `ArcadeSession` / table `queue_arcade_session` (owned by the queue feature). Plain `Session` collides with `org.hibernate.Session`, `HttpSession` and the login session | DECIDED |
 | **Activity** | Anything people queue for: an arcade cabinet, a game, a seat, a non-arcade activity. It has a **capacity** (how many players take part at the same time), a minimum cycle time and an on/off flag. Never deleted, only switched off. v2 called this a "game". | `Activity` / `queue_activity` | DECIDED ("perhaps"; cheap to rename before code exists) |
 | **Cycle** | One turn of one or more players on an activity, from accepting the turn to finishing. The unit the fairness queue counts and that achievements count ("play 3 cycles of maimai"). | `Cycle` / `queue_cycle` | DECIDED |
 | **Player** | A registered user who takes part in queues. | `Player` | — |
 | **Admin** | A user with the admin role on this installation. | role `ADMIN` | PROPOSED (role-based) |
-| **Branding** | How an installation presents itself: the arcade's name, main colour and logo, set by the admin. Code: `Branding` / `/api/branding`. |
+| **Branding** | How an installation presents itself: the arcade's name, primary and secondary colours and logo, set by the admin. Code: `Branding` / `/api/branding`. |
+| **Theme** | Light or dark, chosen by each player for their own device (or following the device). Not part of the branding. |
 | **Installation** | One running copy of the system: one arcade owner's docker compose. There is exactly one arcade per installation (no tenants). | — | DECIDED |
 | **Meta-game** | The gacha and the achievements together. A player opts in or out of both with **one** choice at registration. | `metaGameOptIn` / `meta_game_opt_in` | DECIDED |
 | **Login session** | A player's authenticated login. Never just "session". | — | DECIDED (consequence of "session" = evening) |

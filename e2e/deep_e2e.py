@@ -31,7 +31,14 @@ from datetime import datetime
 CLOCK_MARGIN = 1.5
 from pathlib import Path
 
-BASE = "http://localhost:8080"
+import os
+import shlex
+
+# The stack under test. Defaults: the real one. For the test stack (e2e/compose.e2e.yml):
+#   E2E_BASE_URL=http://localhost:18080 E2E_DASHBOARD_URL=http://localhost:8081 \
+#   E2E_COMPOSE="-p ass-e2e -f docker-compose.yml -f e2e/compose.e2e.yml" python e2e/deep_e2e.py
+BASE = os.environ.get("E2E_BASE_URL", "http://localhost:8080")
+COMPOSE = ["docker", "compose", *shlex.split(os.environ.get("E2E_COMPOSE", ""))]
 ROOT = Path(__file__).resolve().parent.parent
 RUN = format(int(time.time()) % 36**6, "x")
 PASSWORD = "deep-password"
@@ -471,7 +478,7 @@ def raw_get(url):
 
 def board_branding_dashboard(admin):
     section("5c. Board, branding, images and the dashboard")
-    dashboard = f"http://localhost:{env_values().get('DASHBOARD_PORT', '80') or '80'}"
+    dashboard = os.environ.get("E2E_DASHBOARD_URL") or f"http://localhost:{env_values().get('DASHBOARD_PORT', '80') or '80'}"
     # The board: one consistent read of every activity that is on.
     b1 = create_activity(admin, "board-one", capacity=1)
     b2 = create_activity(admin, "board-two", capacity=2)
@@ -497,16 +504,19 @@ def board_branding_dashboard(admin):
 
     # Branding: public to read, admin to change.
     original = anonymous("GET", "/api/branding").body
+    # A logo the installation already has is put back at the end (with a new URL, same bytes).
+    original_logo = raw_get(BASE + original["logoUrl"])[2] if isinstance(original, dict) and original.get("logoUrl") else None
     check("anyone can read the branding", isinstance(original, dict) and "primaryColor" in original, original)
     try:
-        changed = admin.call("PUT", "/api/admin/branding", {"name": f"Deep {RUN}", "primaryColor": "#F97316"})
-        check("the admin changes the name and colour (colour stored in lower case)",
-              changed.status == 200 and changed.body["name"] == f"Deep {RUN}" and changed.body["primaryColor"] == "#f97316",
-              detail(changed))
-        bad = admin.call("PUT", "/api/admin/branding", {"name": "x", "primaryColor": "orange"})
+        changed = admin.call("PUT", "/api/admin/branding",
+                             {"name": f"Deep {RUN}", "primaryColor": "#F97316", "secondaryColor": "#0EA5E9"})
+        check("the admin changes the name and both colours (stored in lower case)",
+              changed.status == 200 and changed.body["name"] == f"Deep {RUN}" and changed.body["primaryColor"] == "#f97316"
+              and changed.body["secondaryColor"] == "#0ea5e9", detail(changed))
+        bad = admin.call("PUT", "/api/admin/branding", {"name": "x", "primaryColor": "orange", "secondaryColor": "#000000"})
         check("a colour that is not #rrggbb is refused", bad.status == 400, detail(bad))
         check("players cannot change the branding",
-              p1.call("PUT", "/api/admin/branding", {"name": "x", "primaryColor": "#000000"}).status == 403)
+              p1.call("PUT", "/api/admin/branding", {"name": "x", "primaryColor": "#000000", "secondaryColor": "#000000"}).status == 403)
 
         png = bytes([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) + b"\x00\x00\x00\x0dIHDR" + bytes(20)
         body, headers = multipart_file("logo.png", png)
@@ -522,13 +532,13 @@ def board_branding_dashboard(admin):
         body, headers = multipart_file("logo.svg", b'<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')
         svg = admin.call("PUT", "/api/admin/branding/logo", raw_body=body, headers=headers)
         check("an SVG logo is refused", svg.status == 400 and "PNG, JPEG and WebP" in str(svg.body), detail(svg))
-        body, headers = multipart_file("big.png", png + bytes(1024 * 1024))
+        body, headers = multipart_file("big.png", png + bytes(5 * 1024 * 1024))
         too_large = admin.call("PUT", "/api/admin/branding/logo", raw_body=body, headers=headers)
-        check("a logo over 1 MB is refused with 413 and a clear message",
-              too_large.status == 413 and "at most 1024 KB" in str(too_large.body), detail(too_large))
-        body, headers = multipart_file("huge.png", png + bytes(int(2.5 * 1024 * 1024)))
+        check("a logo over 5 MB is refused with 413 and a clear message",
+              too_large.status == 413 and "at most 5120 KB" in str(too_large.body), detail(too_large))
+        body, headers = multipart_file("huge.png", png + bytes(int(6.5 * 1024 * 1024)))
         huge = admin.call("PUT", "/api/admin/branding/logo", raw_body=body, headers=headers)
-        check("an upload over the server's multipart limit (2 MB) is refused with 413 before it is read",
+        check("an upload over the server's multipart limit (6 MB) is refused with 413 before it is read",
               huge.status == 413, detail(huge))
         body, headers = multipart_file("logo2.png", png + b"second")
         replaced = admin.call("PUT", "/api/admin/branding/logo", raw_body=body, headers=headers)
@@ -551,15 +561,21 @@ def board_branding_dashboard(admin):
         me = logged_in.call("GET", "/api/users/me", base=dashboard)
         check("logging in through the dashboard works (cookies on the dashboard's origin)",
               login.status == 200 and me.status == 200 and me.body["username"] == p1.username, (detail(login), detail(me)))
-        body, headers = multipart_file("over-nginx.png", png + bytes(int(3.5 * 1024 * 1024)))
+        body, headers = multipart_file("over-nginx.png", png + bytes(int(8.5 * 1024 * 1024)))
         over_nginx = admin.call("PUT", "/api/admin/branding/logo", raw_body=body, headers=headers, base=dashboard)
-        check("an upload over 3 MB is stopped by the dashboard's proxy (413)", over_nginx.status == 413, detail(over_nginx))
+        check("an upload over 8 MB is stopped by the dashboard's proxy (413)", over_nginx.status == 413, detail(over_nginx))
     finally:
-        admin.call("DELETE", "/api/admin/branding/logo")
-        admin.call("PUT", "/api/admin/branding", {"name": original["name"], "primaryColor": original["primaryColor"]})
+        if original_logo is not None:
+            body, headers = multipart_file("logo", original_logo)
+            admin.call("PUT", "/api/admin/branding/logo", raw_body=body, headers=headers)
+        else:
+            admin.call("DELETE", "/api/admin/branding/logo")
+        admin.call("PUT", "/api/admin/branding", {"name": original["name"], "primaryColor": original["primaryColor"],
+                                                  "secondaryColor": original["secondaryColor"]})
     restored = anonymous("GET", "/api/branding").body
     check("the branding is restored to what it was", restored["name"] == original["name"]
-          and restored["primaryColor"] == original["primaryColor"] and restored["logoUrl"] is None, restored)
+          and restored["primaryColor"] == original["primaryColor"]
+          and restored["secondaryColor"] == original["secondaryColor"], restored)
     update_activity(admin, b1, enabled=False)
     update_activity(admin, b2, enabled=False)
 
@@ -771,7 +787,7 @@ def timeout_across_restart(admin):
     check("a normal offer lasts 120 s", 120 - CLOCK_MARGIN <= deadline <= 120 + CLOCK_MARGIN, deadline)
     started = time.monotonic()
     time.sleep(10)
-    subprocess.run(["docker", "compose", "restart", "orchestrator"], cwd=ROOT, check=True, capture_output=True)
+    subprocess.run([*COMPOSE, "restart", "orchestrator"], cwd=ROOT, check=True, capture_output=True)
     while True:
         try:
             if urllib.request.urlopen(BASE + "/api-docs", timeout=2).status == 200:
@@ -791,13 +807,14 @@ def timeout_across_restart(admin):
 
 def stress_and_database():
     section("10. HTTP stress, database invariants and backend log")
-    run = subprocess.run([sys.executable, "-I", str(ROOT / "e2e" / "queue_e2e.py"), "--players", "40", "--actions-per-player", "200"],
+    run = subprocess.run([sys.executable, "-I", str(ROOT / "e2e" / "queue_e2e.py"), "--base-url", BASE,
+                          "--players", "40", "--actions-per-player", "200"],
                          cwd=ROOT, capture_output=True, text=True)
     print("  " + run.stdout.strip().replace("\n", "\n  "))
     check("queue_e2e.py (functional + 40-player stress) passes", run.returncode == 0 and "E2E: PASSED" in run.stdout, run.stdout[-300:] + run.stderr[-300:])
 
     def sql(query):
-        out = subprocess.run(["docker", "compose", "exec", "-T", "db", "psql", "-U", "arcade", "-d", "arcade", "-tAc", query],
+        out = subprocess.run([*COMPOSE, "exec", "-T", "db", "psql", "-U", "arcade", "-d", "arcade", "-tAc", query],
                              cwd=ROOT, capture_output=True, text=True)
         return out.stdout.strip()
 
@@ -822,7 +839,7 @@ def stress_and_database():
     reasons = sql(f"SELECT string_agg(DISTINCT end_reason, ',') FROM queue_play p JOIN app_user u ON u.id = p.user_id WHERE u.username LIKE 'd{RUN}%'")
     expected = {"DONE", "KICKED", "SWITCHED_ACTIVITY", "ACTIVITY_SWITCHED_OFF", "SESSION_ENDED"}
     check("every way a play can end was exercised", expected <= set(reasons.split(",")), reasons)
-    logs = subprocess.run(["docker", "compose", "logs", "--since", "20m", "orchestrator"], cwd=ROOT, capture_output=True, text=True).stdout
+    logs = subprocess.run([*COMPOSE, "logs", "--since", "20m", "orchestrator"], cwd=ROOT, capture_output=True, text=True).stdout
     errors = [line for line in logs.splitlines() if " ERROR " in line or "Exception" in line]
     check("the backend logged no errors or exceptions", not errors, errors[:3])
 

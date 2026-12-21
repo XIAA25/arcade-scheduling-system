@@ -158,12 +158,12 @@ and switch-offs start no cooldown, and an admin add ignores it.
 
 ### Q-D12 — Sessions: start, end and history (DECIDED 2026-12-21, implemented)
 
-The admin starts and ends each session (the evening). The admin is always present at a home arcade
+The admin starts and ends each session (an "event" on screen, often an evening). The admin is always present at a home arcade
 session.
 
 - **No session running works like a pause:** every queue action (players' and admins') is refused, and
   turn offers don't expire. Creating and editing activities stays possible, so the admin can prepare them
-  before the evening. One session at a time.
+  before the event. One session at a time.
 - **Ending a session kicks everyone out and resets the queues for next time:** plays end (recorded as
   `SESSION_ENDED`, counted if they reached the minimum cycle time), waiting players and offer holders are
   removed, cooldowns and a pause are cleared. If the queues were paused, a play's time counts only up to
@@ -242,7 +242,7 @@ with 20 real cycles go in front of C and D with 10. The forgiven counter in the 
   with 0. All three are measured against the pace (10): C and D are counted as 9, E as 9, and they take turns
   in arrival order. When A and B come back, they are the ones behind the pace and get the catch-up; E gets no
   second one.
-- **Several catch-ups in one evening** are still possible, but only by falling behind the pace again (for
+- **Several catch-ups in one event** are still possible, but only by falling behind the pace again (for
   example leaving repeatedly), each time at most K extra turns. K is the dial if this feels too generous or
   too strict after real evenings.
 
@@ -256,25 +256,33 @@ player may jump ahead of someone on several joins.
 stopping just before the minimum keeps a low count. The minimum exists for mistakes; among friends the admin
 kick covers abuse.
 
-### Q-D14 — Queue screens (DECIDED 2026-12-21, implemented)
+### Q-D14 — Queue screens (DECIDED 2026-12-21, redesigned 2026-12-21, implemented)
 
-The dashboard's home screen is the board ([ADR-008](../decisions/ADR-008-dashboard-stack-and-theming.md)):
+The dashboard's home screen is the board. Its look and rules are `ass-dashboard/DESIGN.md` (approved from
+mockups); the product decisions are:
 
-- **One card per activity that is on**, sorted by name (each player choosing their own order is Q-D6, later):
-  seats in use ("m/n"), who plays with the time played, who holds an offer with the time left, the waiting order.
-- **The player's own status at the top**: for example "Waiting #3 on maimai", "Playing wacca · 5:12".
-- **Buttons offer only what the player can do now**: Join, Leave the queue, Accept my turn, Skip, Done playing.
-  **Done asks for confirmation** (it ends the play and frees the seat); Leave does not (rejoining is possible).
-- **"Your turn" dialog** over the page while the player holds an offer: the time left, big Accept and Skip buttons,
-  and "You are playing wacca: accepting ends that play" when it is a cross-activity offer. The phone vibrates once
-  per offer where supported (Android), and the tab title flashes "Your turn!" (useful on a PC with the tab hidden).
-  Sound is later: browsers block it until the user has tapped the page.
-- **Fairness on screen**: each waiting player shows their cycles; "+N forgiven", catch-ups, turns skipped and
-  "Priority" appear as small badges only when they apply.
-- **Closed and paused**: a banner says the queues are closed (no session) or paused; actions are disabled; timers
+- **One card per activity that is on**, sorted by name (each player choosing their own order is Q-D6, later),
+  always with the same structure: the activity and its seats (dots), who plays with the time played (and who holds
+  an offer, with its countdown), the **next three** in line, one button. The card does not grow as people join:
+  the full queue opens in a sheet.
+- **On the board, only what changes a player's place**: "Caught up" and "Priority" chips. **Cycles tonight,
+  forgiven cycles, catch-ups and skipped turns** are in the player's details (tap a player in the queue sheet):
+  numbers only.
+- **"How is the order decided?"** in the queue sheet explains the rule in four lines, with the maximum catch-up
+  the board reports. Forgiven cycles are presented as what they are for the player: counted as played, so lost.
+- **The status block shows one place**: the turn offer, else the activity being played, else the best place in
+  line; the other queues the player is in follow as small chips. Same size with one queue or four.
+- **Buttons offer only what the player can do now**: Join the queue, Leave the queue, Accept my turn, Done
+  playing. **Done asks for confirmation** (it ends the play and frees the seat); Leave does not.
+- **"Your turn" sheet** while the player holds an offer: a countdown ring, Accept my turn and Skip this turn, and
+  "You are playing wacca: accepting ends that play" for a cross-activity offer. The phone vibrates once per offer
+  where supported (Android), and the tab title flashes "Your turn!". Sound is later: browsers block it until the
+  user has tapped the page.
+- **Closed and paused**: a banner says the queues are closed (no event) or paused; actions are disabled; timers
   stand still at the pause.
-- **The admin runs the evening from the same screen**: start and end the evening (ending asks for confirmation),
-  pause and resume. Managing activities and the per-queue admin actions are the next step.
+- **The admin runs the event from the same screen**: an event bar (running since, players in queues) to start
+  the event, pause and resume the queues, and end the event (confirmed). On screen it is an **event**, never an
+  "evening": it may be an afternoon. Managing activities and the per-queue admin actions are the next step.
 - **Polling**: every 2 seconds, also in a background tab, and right after every action.
 
 ## Carried over from v2 (CONFIRMED 2026-12-21)

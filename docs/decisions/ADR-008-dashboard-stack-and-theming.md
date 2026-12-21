@@ -22,10 +22,13 @@ Query 5, React Router, Playwright, API types generated from the backend's OpenAP
   activity that is on with its queue, the pause, the session, the server's time) at a fixed cost: 8 SQL
   statements whatever the number of activities or players. Live updates (AR5) can later be added as a "something
   changed" signal that triggers the same refetch, so the polling code is not thrown away.
-- **Theming:** components colour brand elements only through theme tokens (`bg-brand`, `text-on-brand`,
-  `bg-brand-strong`, `bg-brand-soft`, ...). The app sets `--color-brand` from the admin's colour at runtime;
-  the other shades are derived in CSS with `color-mix()`; text on the brand colour is black or white by WCAG
-  contrast. The branding is remembered on the device so the defaults do not flash. Rules in
+- **Theming:** a design system (`ass-dashboard/DESIGN.md`, approved from mockups) with tokens in CSS
+  variables. Neutrals switch per theme (light or dark, each player's choice, kept on their device); the admin's
+  **primary** and **secondary** colours are set at runtime, every shade is derived in CSS with `color-mix()`, and
+  text on each brand colour is black or white by WCAG contrast. Components use tokens only (`bg-primary`,
+  `text-on-primary`, `bg-secondary-soft`, ...), never fixed colours. Tokens are emitted inline, so a container can
+  preview other colours or the other theme (the branding page does). The branding is remembered on the device so
+  the defaults do not flash. Fonts are bundled with the app (no internet needed). Rules in
   `ass-dashboard/AGENTS.md`.
 - **Port:** the dashboard listens on `DASHBOARD_PORT` (80 by default), so players type only the PC's address;
   the backend keeps 8080 for Swagger.
