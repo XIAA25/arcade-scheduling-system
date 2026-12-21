@@ -1,8 +1,8 @@
-# Arcade Scheduling System
+# The ASS: Arcade Scheduling System
 
 A queueing system for home arcades: players join activity queues from their phones, and the system
 decides fairly who plays next. Optional meta-games (an extendable gacha, achievements with prestige)
-and a dinner poll are included. Version 3 of
+and a dinner poll are included. Successor of Queueing-System-v3 (private repository), which followed
 [queueing-system-home-arcade-v2](https://github.com/XIAA25/queueing-system-home-arcade-v2).
 
 This is the **stack repository**. It pins compatible backend and frontend commits as Git submodules,

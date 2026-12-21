@@ -1,4 +1,6 @@
-# Vision and Scope
+# Vision and Scope — the ASS
+
+> The new system is called **the ASS** (Arcade Scheduling System). "v3" always means its predecessor, Queueing-System-v3.
 
 > Recorded: 2026-12-21
 
@@ -47,12 +49,12 @@ statements remain valid unless listed below**. Check done on 2026-12-21:
   concrete reason to leave (DECIDED).
 - **Multi-tenant hosting** (one server serving many arcades). **DECIDED:** one installation per
   arcade. Each owner runs their own docker compose, so there is no tenant id anywhere in the schema.
-- **Migrating v2 data.** **DECIDED:** v3 starts with a fresh database.
+- **Migrating data from the previous version.** **DECIDED:** the ASS starts with a fresh database.
 - Choosing the frontend technology. This is not part of the first task.
 
-## v2 → v3 change summary
+## Previous versions → ASS change summary
 
-| Area | v2 behaviour | v3 behaviour | Why | Status |
+| Area | v2 behaviour (v3: same unless stated in [predecessor](#predecessor)) | ASS behaviour | Why | Status |
 |------|-------------|--------------|-----|--------|
 | Queue order | FIFO; skipping keeps your spot only by repeatedly pressing skip | **Fairness queue**: players who played fewer **cycles** this session get priority | Someone who went to socialise should not wait a full extra round of the queue | DECIDED (algorithm OPEN) |
 | Fairness metric | Play **time** | Number of **cycles** (turns) | Cycles are what players perceive as "a turn" | DECIDED |
@@ -71,7 +73,7 @@ statements remain valid unless listed below**. Check done on 2026-12-21:
 
 ## Kept from v2 unless decided otherwise (ASSUMED)
 
-These v2 features were not mentioned for v3. They are assumed to stay. Confirm them before building
+These v2 features were not mentioned for the ASS. They are assumed to stay. Confirm them before building
 on them (see [open questions](../open-questions.md)):
 
 - Turn acceptance with a timeout, skip, skip counter

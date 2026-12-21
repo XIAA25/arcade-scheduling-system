@@ -1,6 +1,6 @@
 # Arcade Scheduling System — Documentation Index
 
-> Started: 2026-12-21. Successor ("v3") of `queueing-system-home-arcade-v2`. One installation per arcade; fresh start (no v2 data migration).
+> Started: 2026-12-21. **The ASS** (Arcade Scheduling System), successor of Queueing-System-v3 (which followed the Python `queueing-system-home-arcade-v2`; see [predecessor](./product/vision-and-scope.md#predecessor)). One installation per arcade; fresh start (no data migration).
 
 This folder is the single source of truth for **what** we are building and **why** it changed since
 v2. **How** the backend is written lives in the backend repository (`ass-orchestrator/docs/`). Code
@@ -24,7 +24,7 @@ arcade-scheduling-system/          # workspace root: docker compose + product do
 
 ## Reading order
 
-1. [Vision and scope](./product/vision-and-scope.md): why v3 exists, goals, non-goals, v2 → v3 changes
+1. [Vision and scope](./product/vision-and-scope.md): why the ASS exists, its predecessor, goals, non-goals, changes from the previous versions
 2. [Glossary](./glossary.md): **session** (the evening), **cycle** (a turn), **activity** (what you queue for). Read before naming anything
 3. [Open questions](./open-questions.md): everything not decided yet. Check before implementing a feature
 4. Feature specifications

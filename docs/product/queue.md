@@ -25,18 +25,18 @@ must solve.
 3. C joins the queue again.
 4. **v2 behaviour:** C goes to the back and waits a full round of the queue, although C has clearly played less.
    C's only workaround was to stay in the queue and press "skip" each time their turn came.
-5. **v3 behaviour:** the system sees that C is behind (3 vs 5) and puts C in priority.
+5. **ASS behaviour:** the system sees that C is behind (3 vs 5) and puts C in priority.
 
 **Why:** a player who stepped away to socialise should not be punished for it. This matches goal G5.
 
 ### Q-D2 — Fairness counts cycles, not play time (DECIDED)
 
-v2 tracked play time. v3 counts cycles. Play time may still be recorded for statistics.
+v2 tracked play time. The ASS counts cycles. Play time may still be recorded for statistics.
 
 ### Q-D3 — Activities can have several simultaneous players (DECIDED)
 
 Some activities, games or activities let several people play at once. An activity has a **capacity**.
-v2 faked this with separate "games" (`Neuro & Evil Stream Seat 1/2/3`). v3 models it directly.
+v2 faked this with separate "games" (`Neuro & Evil Stream Seat 1/2/3`). The ASS models it directly.
 
 ### Q-D4 — Admin queue tools (DECIDED)
 

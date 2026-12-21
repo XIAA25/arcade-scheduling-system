@@ -21,7 +21,7 @@
 | T2 | Name for "what people queue for" | All naming | — | **Resolved 2026-12-21:** **activity** ("perhaps"; cheap to rename until code exists) |
 | T3 | Is an achievement "cycle" the same as a turn? | Achievements | — | **Resolved 2026-12-21:** yes, by T1 |
 | T4 | Code name for a session: `ArcadeSession` / `arcade_session` (plain `Session` collides with `org.hibernate.Session`, `HttpSession` and the login session) | Queue schema | As proposed | **Resolved 2026-12-21:** accepted |
-| T5 | The real predecessor is called Queueing-System-**v3**, and these documents also call the new system "v3". Rename the new system (for example "v4") and turn the "v2" references into "v3"? | Clarity of every document | — | Open |
+| T5 | The real predecessor is called Queueing-System-**v3**, and these documents also call the new system "v3". Rename the new system (for example "v4") and turn the "v2" references into "v3"? | Clarity of every document | — | **Resolved 2026-12-21:** the new system is called **the ASS** (no v4). \"v3\" means the predecessor; \"v2\" references stay, since they cite Python v2 code |
 
 ## Architecture
 
