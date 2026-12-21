@@ -1,0 +1,13 @@
+# A throwaway test stack next to the real one: its own project name, database volume and ports, so end-to-end tests
+# never touch an installation in use (its branding, its running event).
+#
+#   docker compose -p ass-e2e -f docker-compose.yml -f e2e/compose.e2e.yml up --build -d
+#   dashboard http://localhost:8081, backend http://localhost:18080
+#   docker compose -p ass-e2e -f docker-compose.yml -f e2e/compose.e2e.yml down -v     (removes it, data included)
+services:
+  orchestrator:
+    ports: !override
+      - "18080:8080"
+  dashboard:
+    ports: !override
+      - "8081:8080"

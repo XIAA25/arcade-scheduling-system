@@ -82,22 +82,36 @@ Goes through **every feature** in real time (no test clock), with 181 checks:
 It keeps going after a failure and prints a summary. It takes about 6 minutes, ends any running session,
 restarts the backend container once, and leaves the stack resumed with no session running.
 
+### Test stack
+
+End-to-end tests are best run on a throwaway stack next to the real one, with its own database and ports, so an
+installation in use (its branding, its running event) is never touched:
+
+```bash
+docker compose -p ass-e2e -f docker-compose.yml -f e2e/compose.e2e.yml up --build -d   # dashboard :8081, backend :18080
+E2E_BASE_URL=http://localhost:18080 E2E_DASHBOARD_URL=http://localhost:8081 \
+  E2E_COMPOSE="-p ass-e2e -f docker-compose.yml -f e2e/compose.e2e.yml" python e2e/deep_e2e.py
+docker compose -p ass-e2e -f docker-compose.yml -f e2e/compose.e2e.yml down -v         # remove it, data included
+```
+
 ### Dashboard end-to-end tests
 
 ```bash
 cd ass-dashboard && npm install && npx playwright install chromium   # once
-npm run e2e
+BASE_URL=http://localhost:8081 npm run e2e                           # on the test stack
 ```
 
-Drive the dashboard in real browsers (Chromium) against the running stack:
+Drive the dashboard in real browsers (Chromium):
 
 - **foundation:** login, registration, admin-only screens, logout, staying logged in after the access cookie
-  expires, and the branding (name, colour, contrast, preview, logo, tab icon, phone-sized login screen);
-- **queue:** three players and the admin through an evening: joining, the "your turn" dialog, accepting, Done,
-  skipping, the cooldown message, switching activity, fairness badges, pause, ending the evening.
+  expires, each player's theme, and the branding (name, both colours, contrast, previews, logo, tab icon, a
+  phone-sized dark login screen);
+- **queue:** three players and the admin through an event: joining, the "your turn" sheet, accepting, Done,
+  skipping, the cooldown message, switching activity, the fixed cards (equal heights, no growth as people join),
+  catch-ups and priority, a player's details, pause, ending the event.
 
-They are safe on an installation in use: they put back the branding they found and switch their activities off,
-and the queue test refuses to run while an evening is running.
+On a real installation they are safe too: they put back the branding they found and switch their activities off,
+and the queue test refuses to run while an event is running.
 
 ## Documentation
 
