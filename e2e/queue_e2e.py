@@ -283,7 +283,7 @@ def stress(stack, admin, player_count, actions_per_player):
     ]
 
     def administer():
-        # Admin actions and short pauses racing the players: kicks, adds, set-playing, pause + resume.
+        # Admin actions and short pauses racing the players: kicks, adds, set-playing, prioritize, pause + resume.
         for _ in range(actions_per_player):
             activity = random.choice(activities)
             user_id = random.choice(stress_ids)
@@ -295,7 +295,8 @@ def stress(stack, admin, player_count, actions_per_player):
                 results = [admin.call("POST", "/api/admin/queue/pause"), admin.call("POST", "/api/admin/queue/resume")]
                 action = "pause"
             else:
-                action = "kick" if choice <= 7 else "add" if choice <= 13 else "set-playing"
+                action = ("kick" if choice <= 6 else "add" if choice <= 11
+                          else "set-playing" if choice <= 15 else "prioritize")
                 results = [admin.call("POST", admin_queue_path(activity["id"], action, user_id))]
             with lock:
                 for status, body in results:
@@ -339,9 +340,9 @@ def stress(stack, admin, player_count, actions_per_player):
     for (action, status), count in statuses.items():
         if status == 200:
             successes[action] += count
-    # Guards against a run where nothing happened. "add" and "set-playing" are left out: under heavy load
-    # they are mostly refused (player already in the queue, no free seat), and the functional scenario
-    # already checks that they work. Here they only have to never break an invariant.
+    # Guards against a run where nothing happened. "add", "set-playing" and "prioritize" are left out: under
+    # heavy load they are mostly refused (player already in the queue, no free seat, not waiting), and the
+    # functional scenarios check that they work. Here they only have to never break an invariant.
     expected_actions = set(ACTIONS) | {"pause", "kick"}
     expect(all(successes[action] > 0 for action in expected_actions), f"some actions never succeeded: {successes}")
     total = sum(statuses.values())

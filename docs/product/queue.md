@@ -15,8 +15,7 @@ Queue order is no longer purely first-come-first-served. During a session, the s
 how many **cycles** each player has had. A player who played less gets priority over players
 who played more.
 
-The exact algorithm is **OPEN** ("for later"). This decision records the intent and the scenario it
-must solve.
+The algorithm is decided in **Q-D13**. This decision records the intent and the scenario it must solve.
 
 **Reference scenario** (every algorithm proposal must handle it):
 
@@ -46,9 +45,9 @@ The admin can:
 |--------|-------|
 | Kick a player from a queue | **Implemented** (one *kick* action for both rows): a waiting player, or one holding an offer, is removed |
 | Kick a player from the activity they are currently playing | **Implemented:** the play ends, recorded as `KICKED` and counted if it reached the minimum cycle time; the next player is offered the seat |
-| Add a player to a queue | **Implemented:** at the back, like a join, **ignoring the courtesy cooldown**; a free seat is offered right away (the player still accepts) |
+| Add a player to a queue | **Implemented:** like a join (at the player's fair place, Q-D13), **ignoring the courtesy cooldown**; a free seat is offered right away (the player still accepts) |
 | Set a player as currently playing | **Implemented:** on a free seat, or the seat they were offered. With no free seat it is refused ("kick someone first"), so an activity never has more players than seats. A play elsewhere ends as a switch (no cooldown) |
-| Set a player as priority | **Later**, together with the fairness algorithm. In FIFO it would only mean "move to the front", which is the manual reordering removed below |
+| Set a player as priority | **Implemented** (Q-D13): a waiting player moves to the front of the waiting order, behind players already prioritized, for their next turn. Players who join later are not placed in front of them. Skipping or starting to play ends it. Cycles and forgiven cycles don't change |
 
 **Removed** (DECIDED): manual reordering (bump up / bump down) and player-to-player swapping.
 **Why:** fairness rules and the explicit priority override replace manual ordering. Ad-hoc
@@ -76,13 +75,14 @@ reordering would fight the algorithm.
 The order activities are listed in is a **per-player preference**, in each player's settings. It is not
 an admin setting. It will be built in a later step.
 
-### Q-D7 — FIFO queue with turn offers, seats and cycles (DECIDED 2026-12-21, implemented)
+### Q-D7 — Queue with turn offers, seats and cycles (DECIDED 2026-12-21, implemented)
 
-The fairness algorithm (Q-D1) comes later. Until then the queue is first-in, first-out, as in v2.
+Where a joining player is placed is decided by the fair queue (Q-D13). When everyone has the same fairness
+count, that is first-in, first-out, as in v2.
 
 | Action | Rule |
 |--------|------|
-| Join | Back of the queue. A free seat is offered right away; the player still has to accept |
+| Join | At the player's fair place (Q-D13). A free seat is offered right away; the player still has to accept |
 | Turn offer | Every free seat goes to the first waiting player who doesn't already hold an offer elsewhere (a player holds at most one offer at a time and keeps their place meanwhile). A player **playing** elsewhere is offered the seat too: see Q-D9 |
 | Accept | Within the accept timeout (global, 120 s by default; an admin setting later). Starts the play timer and resets the skip counter |
 | Skip / timeout | Behind the next waiting player who can take the seat, skip counter +1. If nobody else can take it, the player leaves the queue. An expired offer is handled exactly like a skip |
@@ -172,6 +172,87 @@ session.
   starts at zero. Every logged-in player can read the history.
 - The pause doesn't block starting or ending a session.
 
+### Q-D13 — Fair queue: fewest cycles first, with limited catch-up (DECIDED 2026-12-21, implemented)
+
+Answers Q1, Q3, Q6 and Q7. Designed with the scenarios below; each one is a test.
+
+**Counters**, per player, **per activity** and per session (a new session starts everyone at zero):
+
+| Counter | Meaning | Source |
+|---------|---------|--------|
+| Cycles | Plays that reached the minimum cycle time | Calculated from the plays |
+| Forgiven cycles | Added when the player joined too far behind (below). Never played back; only go up | Stored (`queue_fairness_credit`) |
+| Catch-ups | Times the player joined in front of someone because of a lower count. Display only | Stored |
+
+The queue orders by the **fairness count** = cycles + forgiven cycles.
+
+**On every join** (and admin add):
+
+1. The activity's **pace** is the highest fairness count any player reached on it **this session, whether or
+   not they are on it now**. If the player's count is more than **K** (maximum catch-up, **default 1**) below the
+   pace, their forgiven cycles go up until they are exactly K below it. In one sentence: *nobody joins more
+   than K behind the evening's pace.* K was 2 at first; 1 was decided 2026-12-21 after an outside review of the
+   rule, to be tried on real evenings. It is the property `ass.queue.max-catch-up-cycles` (an admin setting
+   later).
+2. They go in front of the first waiting player with a **higher** count, but never in front of a prioritized
+   player. With an equal count they go behind (first-in, first-out).
+
+Everything else is unchanged: the waiting order is stored, and skips and the admin priority move players
+after they joined.
+
+**Why per activity (Q1):** someone who played Wacca alone all afternoon took nobody's turn; on maimai they
+have played less than the maimai regulars and get priority there. A total count would push them back, and
+would discourage spreading over several games, which the achievements encourage.
+
+**Why the cap K (Q3):** with "fewest cycles first" alone, a player arriving at 22:00 with 0 cycles against
+regulars at 10 would take 10 turns in a row. With K = 1 they are counted as 9: one catch-up turn, then normal
+turns. The forgiven 9 are never played back.
+
+**Why the evening's pace** (decided after two earlier versions, each found unfair in simulation; their numbers
+use K = 2, the value at the time):
+
+- *The lowest count among the players present* (first version): friends arriving together compare with each
+  other's forgiven counts. With regulars at 10, the first is forgiven 8, the second 6 and the third 4, so they
+  play in reverse order of arrival and the regulars wait 12 turns.
+- *The highest count among the players present* (second version): fixed that, but how much is forgiven still
+  depended on **who happened to be at the activity** when someone joined. With A and B at 20 gone home for a
+  while, C and D start at 0 and play 10 each; when A and B come back, C and D get the catch-up (6 turns before
+  A plays again), although A and B last played hours ago. And E, joining while only C and D are there, gets a
+  catch-up against them and a second one when A and B come back.
+- *The evening's pace* (decided): forgiveness depends only on the session so far. The same join always gives
+  the same result, players arriving later than others never get priority over them for that reason alone,
+  and whoever fell furthest behind the pace (stepping away to talk, or coming back after hours) gets the
+  catch-up, at most K turns.
+
+What this gives up, knowingly: "fewest *real* cycles first" when the leaders are away. C (5 cycles) and E
+(0 cycles) alone are both far behind the pace, so they take turns in arrival order; and A and B coming back
+with 20 real cycles go in front of C and D with 10. The forgiven counter in the queue view shows why.
+
+**Scenarios** (one seat, K = 1):
+
+- **Reference scenario (Q-D1):** A, B, D at 5, C comes back with 3. C is counted as 4 (1 forgiven) and goes
+  first: C gets back one of the two missed turns without waiting a full round, then takes turns normally.
+- **Late arrival:** regulars at 10, Nora joins with 0: 9 forgiven, one catch-up turn, then normal turns.
+- **Leaving repeatedly:** C plays Wacca and comes back to maimai one cycle at a time. Each time C is behind,
+  so C goes in front each time. What C gives up is the forgiven part: C is never paid back more than K at once.
+- **Players who left still set the pace:** A and B reach 10 and leave; C (5) and D (5) come back and E joins
+  with 0. All three are measured against the pace (10): C and D are counted as 9, E as 9, and they take turns
+  in arrival order. When A and B come back, they are the ones behind the pace and get the catch-up; E gets no
+  second one.
+- **Several catch-ups in one evening** are still possible, but only by falling behind the pace again (for
+  example leaving repeatedly), each time at most K extra turns. K is the dial if this feels too generous or
+  too strict after real evenings.
+
+**Admin priority (Q6):** see Q-D4. It lasts for the player's next turn only.
+
+**Transparency:** the queue view shows, for every player in it: cycles, forgiven cycles, catch-ups, and the
+admin priority. The catch-up counter can exceed K: while a player catches up, the others keep playing, so the
+player may jump ahead of someone on several joins.
+
+**Known and accepted:** a play shorter than the minimum cycle time does not count, so a player who keeps
+stopping just before the minimum keeps a low count. The minimum exists for mistakes; among friends the admin
+kick covers abuse.
+
 ## Carried over from v2 (CONFIRMED 2026-12-21)
 
 Source: v2 `docs/queue-system.md` and `app/services/queue_service.py`. All confirmed to stay. Turn offer,
@@ -193,16 +274,12 @@ Courtesy cooldown (Q-D11) and global pause (Q-D10) are implemented too. Discord 
 
 See [open questions → Queue](../open-questions.md#queue). Summary:
 
-- Fairness scope: per activity, or across all activities? (Is C "behind" on maimai only, or in total?)
-- How is a session started and ended? (Admin action? Calendar day as in v2's "active today"?)
-- **Starvation risk (raised by the assistant):** if priority depends only on cycle count, a player
-  who arrives late (0 cycles vs 10) could take many consecutive turns and block everyone else. The
-  algorithm likely needs a bound, for example compare only to the slowest active player, or cap
-  consecutive priority turns.
-- Multi-seat activities: do players join individually and fill free seats, or can a group join
-  together? Does a shared cycle count as one cycle for each participant?
-- When does a cycle count: on accept (v2 incremented on accept) or on finish?
-- Does the admin "priority" flag expire after one turn?
-- Which of the carried-over behaviours above stay?
+- ~~Fairness scope: per activity, or across all activities?~~ **Resolved:** per activity (Q-D13).
+- ~~How is a session started and ended?~~ **Resolved:** Q-D12.
+- ~~**Starvation risk:** a player arriving late could take many consecutive turns.~~ **Resolved:** the
+  maximum catch-up K (Q-D13).
+- ~~Multi-seat activities, and when a cycle counts~~ **Resolved:** Q-D7.
+- ~~Does the admin "priority" flag expire after one turn?~~ **Resolved:** yes (Q-D4, Q-D13).
+- ~~Which of the carried-over behaviours above stay?~~ **Resolved:** all (P1).
 - ~~What happens when the admin switches an activity off or lowers its capacity?~~ **Resolved:** Q-D8,
   and the seats rule in Q-D7.
