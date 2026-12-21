@@ -148,6 +148,25 @@ activity cannot rejoin it for 10 s (`ass.queue.courtesy-cooldown`; an admin sett
 get a chance first. It applies per activity: other activities can be joined at once. Kicks, skips, leaves
 and switch-offs start no cooldown, and an admin add ignores it.
 
+### Q-D12 — Sessions: start, end and history (DECIDED 2026-12-21, implemented)
+
+The admin starts and ends each session (the evening). The admin is always present at a home arcade
+session.
+
+- **No session running works like a pause:** every queue action (players' and admins') is refused, and
+  turn offers don't expire. Creating and editing activities stays possible, so the admin can prepare them
+  before the evening. One session at a time.
+- **Ending a session kicks everyone out and resets the queues for next time:** plays end (recorded as
+  `SESSION_ENDED`, counted if they reached the minimum cycle time), waiting players and offer holders are
+  removed, cooldowns and a pause are cleared. If the queues were paused, a play's time counts only up to
+  the pause. *Why:* in v2, a player left in a queue when the PC was switched off came back next time with
+  a lot of play time racked up, which broke the statistics.
+- **History:** every play belongs to its session. Each session keeps, per player and activity, the number
+  of cycles and the play time of the counted plays (`GET /api/sessions/{id}`; the running one at
+  `/api/sessions/current`). These totals are calculated from the plays, not stored, so a new session
+  starts at zero. Every logged-in player can read the history.
+- The pause doesn't block starting or ending a session.
+
 ## Carried over from v2 (CONFIRMED 2026-12-21)
 
 Source: v2 `docs/queue-system.md` and `app/services/queue_service.py`. All confirmed to stay. Turn offer,

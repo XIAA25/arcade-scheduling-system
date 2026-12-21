@@ -56,7 +56,8 @@ python e2e/queue_e2e.py
 
 It drives the real backend over HTTP: a functional scenario of the queue, then a concurrent stress run
 with invariant checks. It reads the admin credentials from `.env`. Standard library only, nothing to
-install. It creates `e2e…` players and activities, and switches its activities off at the end.
+install. It creates `e2e…` players and activities, and switches its activities off at the end. It
+starts a fresh session (ending one that is running) and ends it when done.
 
 ## Documentation
 

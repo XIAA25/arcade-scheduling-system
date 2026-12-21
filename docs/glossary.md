@@ -14,7 +14,7 @@ new word, add it here first.
 
 | Term | Definition | Code name | Status |
 |------|-----------|-----------|--------|
-| **Session** | One gathering at a home arcade (typically an evening). Fairness counters are scoped to it. | `ArcadeSession` / `arcade_session`. Plain `Session` collides with `org.hibernate.Session`, `HttpSession` and the login session | DECIDED |
+| **Session** | One gathering at a home arcade (typically an evening). Fairness counters are scoped to it. | `ArcadeSession` / table `queue_arcade_session` (owned by the queue feature). Plain `Session` collides with `org.hibernate.Session`, `HttpSession` and the login session | DECIDED |
 | **Activity** | Anything people queue for: an arcade cabinet, a game, a seat, a non-arcade activity. It has a **capacity** (how many players take part at the same time), a minimum cycle time and an on/off flag. Never deleted, only switched off. v2 called this a "game". | `Activity` / `queue_activity` | DECIDED ("perhaps"; cheap to rename before code exists) |
 | **Cycle** | One turn of one or more players on an activity, from accepting the turn to finishing. The unit the fairness queue counts and that achievements count ("play 3 cycles of maimai"). | `Cycle` / `queue_cycle` | DECIDED |
 | **Player** | A registered user who takes part in queues. | `Player` | — |
