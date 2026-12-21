@@ -13,6 +13,22 @@ in real home arcade sessions. That is exactly why it needs replacing. **DECIDED*
 3. **The code is not maintainable by its owner.** It was vibe coded. It works, but Guillaume cannot
    confidently explain or change it. Now that people depend on it, it needs to become code he owns.
 
+## Predecessor
+
+**Correction (2026-12-21): the real predecessor is
+[Queueing-System-v3](https://github.com/XIAA25/Queueing-System-v3)** (TypeScript, NestJS + Prisma +
+React; private repository). The first documents were based on the earlier Python version
+(`queueing-system-home-arcade-v2`). v3 mirrors v2 almost everywhere, so in these documents **"v2"
+statements remain valid unless listed below**. Check done on 2026-12-21:
+
+| Area | Queueing-System-v3 | Effect here |
+|------|--------------------|-------------|
+| Queue | Same as v2, plus a **cross-game switch**: a player playing elsewhere is offered a free seat with a 30 s deadline, and accepting ends their current play | Taken over: [queue Q-D9](./queue.md#q-d9--switching-activity-while-playing-decided-2026-12-21-implemented) |
+| Settings | Already stored in the database and admin-editable: turn timeout, cooldown, gacha seconds per pull, presence window, dinner windows, **app name**, cross-game timeout, shard configuration, restaurants, games | Same direction as goal G4; listed in [settings](./settings-and-admin.md) |
+| Admin | Also **gift pulls** and **gift shards** to a user, a separate "stop ordering" for dinner, a stats reset | Assumed to stay; listed in [settings](./settings-and-admin.md) |
+| Games | Admin creates and **deletes** games | Superseded: activities are never deleted, only switched off (queue Q-D5) |
+| Gacha | **9 rarity tiers**: v2's 8 plus a hidden **F** tier (weight 0.001); about **1,000 characters** defined in code | Listed in [gacha](./gacha.md); matters for the base set |
+
 ## Goals
 
 | # | Goal | Status |

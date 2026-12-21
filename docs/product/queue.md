@@ -83,9 +83,9 @@ The fairness algorithm (Q-D1) comes later. Until then the queue is first-in, fir
 | Action | Rule |
 |--------|------|
 | Join | Back of the queue. A free seat is offered right away; the player still has to accept |
-| Turn offer | Every free seat goes to the first waiting player who is not busy elsewhere. Busy = holding an offer or playing on another activity; busy players keep their place |
+| Turn offer | Every free seat goes to the first waiting player who doesn't already hold an offer elsewhere (a player holds at most one offer at a time and keeps their place meanwhile). A player **playing** elsewhere is offered the seat too: see Q-D9 |
 | Accept | Within the accept timeout (global, 120 s by default; an admin setting later). Starts the play timer and resets the skip counter |
-| Skip / timeout | Behind the next waiting player who can play, skip counter +1. If nobody else can play, the player leaves the queue. An expired offer is handled exactly like a skip |
+| Skip / timeout | Behind the next waiting player who can take the seat, skip counter +1. If nobody else can take it, the player leaves the queue. An expired offer is handled exactly like a skip |
 | Leave | While waiting, or to decline an offer. Not while playing |
 | Done | Ends the play. The player is out of the queue and rejoins themselves |
 
@@ -108,6 +108,23 @@ The fairness algorithm (Q-D1) comes later. Until then the queue is first-in, fir
 
 Switching an activity off ends every play on it, as if the players were kicked: the play is recorded and
 counts if it reached the minimum cycle time. Its waiting players and offers are removed from the queue.
+
+### Q-D9 — Switching activity while playing (DECIDED 2026-12-21, implemented)
+
+Taken over from Queueing-System-v3 (the real predecessor, see
+[vision](./vision-and-scope.md#predecessor)): when a seat frees up on an activity you wait for while you're
+playing another, **you are offered it**.
+
+- The offer has a **shorter deadline**: 30 s by default (`ass.queue.cross-activity-turn-offer-timeout`;
+  an admin setting later, as in v3), instead of the normal 120 s. The deadline is fixed when the offer is
+  made.
+- **Accepting switches activity:** your current play ends (recorded as `SWITCHED_ACTIVITY`, and counted
+  if it reached that activity's minimum cycle time), the freed seat goes to the next player there, and
+  your new play starts, all in one transaction.
+- Ignoring or skipping the offer works like any skip, and your current play goes on.
+- **Differences from v3 (deliberate):**
+  - the server decides, so nobody can play two activities at once, whatever the client calls;
+  - a player holds at most one turn offer at a time.
 
 ## Carried over from v2 (CONFIRMED 2026-12-21)
 

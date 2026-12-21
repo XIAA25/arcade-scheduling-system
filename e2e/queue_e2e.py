@@ -28,6 +28,7 @@ import time
 import urllib.error
 import urllib.request
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 
 PASSWORD = "e2e-password"
@@ -71,6 +72,10 @@ def expect_status(result, status, what):
 
 def names(players):
     return [player["username"] for player in players]
+
+
+def seconds_between(start, end):
+    return (datetime.fromisoformat(end.replace("Z", "+00:00")) - datetime.fromisoformat(start.replace("Z", "+00:00"))).total_seconds()
 
 
 def admin_credentials(args):
@@ -168,6 +173,21 @@ def functional_scenario(stack, admin):
     body = {"name": b["name"], "capacity": 2, "minimumCycleSeconds": 0, "enabled": False}
     expect_status(admin.call("PUT", f"/api/admin/activities/{b['id']}", body), 200, "switch B off")
     expect_status(p1.call("GET", queue_path(b["id"])), 404, "queue of an activity that is off")
+
+    # Cross-activity switch: a player playing on C is offered a free seat on D, with the shorter deadline.
+    c = stack.activity(admin, "switch-from", 1)
+    d = stack.activity(admin, "switch-to", 1)
+    expect_status(p1.call("POST", queue_path(c["id"], "join")), 200, "p1 joins C")
+    expect_status(p1.call("POST", queue_path(c["id"], "accept")), 200, "p1 plays C")
+    expect_status(p2.call("POST", queue_path(c["id"], "join")), 200, "p2 waits on C")
+    queue = expect_status(p1.call("POST", queue_path(d["id"], "join")), 200, "p1 joins D while playing C")
+    expect(names(queue["offered"]) == [u1], f"p1 should be offered D while playing C: {queue}")
+    seconds_to_answer = seconds_between(queue["now"], queue["offered"][0]["offerExpiresAt"])
+    expect(abs(seconds_to_answer - 30) < 1, f"cross-activity offer should last 30 s, got {seconds_to_answer}")
+    queue = expect_status(p1.call("POST", queue_path(d["id"], "accept")), 200, "p1 switches to D")
+    expect(names(queue["playing"]) == [u1], f"p1 should play D: {queue}")
+    queue = expect_status(p2.call("GET", queue_path(c["id"])), 200, "queue of C")
+    expect(not queue["playing"] and names(queue["offered"]) == [u2], f"C freed, offered to p2: {queue}")
     print("  functional scenario: OK")
 
 
@@ -222,18 +242,20 @@ def stress(stack, admin, player_count, actions_per_player):
 
     # Quiet now: every queue reflects the same committed state, so cross-activity rules can be checked too.
     queues = {activity["id"]: players[0].call("GET", queue_path(activity["id"]))[1] for activity in activities}
-    busy = Counter()
+    playing, offered = Counter(), Counter()
     for activity in activities:
         queue = queues[activity["id"]]
         check_queue_invariants(queue, activity["capacity"], activity["name"])
-        for player in queue["offered"] + queue["playing"]:
-            busy[player["username"]] += 1
-    expect(all(count == 1 for count in busy.values()), f"a player is seated on two activities: {busy}")
+        playing.update(names(queue["playing"]))
+        offered.update(names(queue["offered"]))
+    expect(all(count == 1 for count in playing.values()), f"a player plays on two activities: {playing}")
+    expect(all(count == 1 for count in offered.values()), f"a player holds two offers: {offered}")
     for activity in activities:
         queue = queues[activity["id"]]
         free_seats = activity["capacity"] - len(queue["offered"]) - len(queue["playing"])
-        idle_waiting = [player for player in names(queue["waiting"]) if busy[player] == 0]
-        expect(free_seats <= 0 or not idle_waiting, f"{activity['name']}: free seat while {idle_waiting} wait")
+        # Anyone waiting without an offer elsewhere could take a free seat (players playing elsewhere too).
+        could_take_it = [player for player in names(queue["waiting"]) if offered[player] == 0]
+        expect(free_seats <= 0 or not could_take_it, f"{activity['name']}: free seat while {could_take_it} wait")
 
     expect(not unexpected, f"unexpected answers: {unexpected[:5]}")
     expect(not violations, f"invariant violations during the run: {violations[:5]}")
