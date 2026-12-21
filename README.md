@@ -6,7 +6,7 @@ and a dinner poll are included. Version 3 of
 [queueing-system-home-arcade-v2](https://github.com/XIAA25/queueing-system-home-arcade-v2).
 
 This is the **stack repository**. It pins compatible backend and frontend commits as Git submodules,
-holds the product documentation, and (soon) starts everything with Docker Compose.
+holds the product documentation, and starts everything with Docker Compose.
 
 ## Repository layout
 
@@ -30,6 +30,21 @@ If you already cloned without submodules:
 ```bash
 git submodule update --init --recursive
 ```
+
+## Running it
+
+Requires Docker with Docker Compose.
+
+```bash
+cp .env.example .env    # then fill in every value; .env is never committed
+docker compose up --build
+```
+
+- API and Swagger UI: http://localhost:8080/swagger
+- The first admin is created from `ADMIN_USERNAME` / `ADMIN_PASSWORD` in `.env`.
+- Data lives in the `pgdata` Docker volume. `docker compose down -v` deletes it.
+
+The dashboard service is added to `docker-compose.yml` once `ass-dashboard` contains an app.
 
 ## Documentation
 

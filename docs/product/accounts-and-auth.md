@@ -16,9 +16,12 @@ v2 behaviour, from `app/routes/auth.py`, `app/routes/admin.py` and `app/database
 | Delete user | Admin |
 | Discord user ID | Optional, set by the player, used for DMs |
 
-### Au-D2 — Opt-in to gacha and achievements at registration (DECIDED)
+### Au-D2 — One opt-in to the meta-game at registration (DECIDED)
 
-At registration the player chooses whether to take part in the **gacha** and/or the **achievements**.
+At registration the player chooses whether to take part in the **meta-game**: the gacha and the
+achievements **together, as one choice** (decided 2026-12-21; originally two separate opt-ins). The
+choice is **required** in the registration request, with no silent default (implemented in step 1
+as `metaGameOptIn`).
 
 ### Au-D3 — Login session: signed token in an HttpOnly cookie, adapted for a LAN (DECIDED 2026-12-21)
 
@@ -55,6 +58,6 @@ admin should be a role. That also allows more than one admin.
 
 ## Open questions
 
-- Can a player change the gacha/achievement opt-in after registration?
+- Can a player change the meta-game opt-in after registration?
 - What does an opted-out player see? (Hidden sections, or visible but disabled?)
 

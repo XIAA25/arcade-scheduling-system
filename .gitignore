@@ -8,3 +8,6 @@
 *.iml
 .DS_Store
 Thumbs.db
+
+# Local docker compose overrides (e.g. publishing the database port)
+docker-compose.override.yml

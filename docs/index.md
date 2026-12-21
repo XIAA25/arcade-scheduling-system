@@ -16,7 +16,8 @@ arcade-scheduling-system/          # workspace root: docker compose + product do
 │   ├── AGENTS.md                  # backend rules entry point
 │   └── docs/                      # Java contract, architecture, backend ADRs
 ├── ass-dashboard/                 # frontend repository
-├── docker-compose.yml             # (to come) starts dashboard + orchestrator + database
+├── docker-compose.yml             # starts database + orchestrator (dashboard added once it exists)
+├── .env.example                   # configuration template; copy to .env (never committed)
 ├── AGENTS.md                      # workspace-level rules for AI agents
 └── CLAUDE.md                      # imports AGENTS.md
 ```

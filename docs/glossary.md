@@ -18,6 +18,7 @@ new word, add it here first.
 | **Player** | A registered user who takes part in queues. | `Player` | — |
 | **Admin** | A user with the admin role on this installation. | role `ADMIN` | PROPOSED (role-based) |
 | **Installation** | One running copy of the system: one arcade owner's docker compose. There is exactly one arcade per installation (no tenants). | — | DECIDED |
+| **Meta-game** | The gacha and the achievements together. A player opts in or out of both with **one** choice at registration. | `metaGameOptIn` / `meta_game_opt_in` | DECIDED |
 | **Login session** | A player's authenticated login. Never just "session". | — | DECIDED (consequence of "session" = evening) |
 
 ## Queue

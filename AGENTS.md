@@ -14,7 +14,8 @@ installation per arcade.
 - `ass-dashboard/` — frontend repository.
 - `docs/` — product specs, glossary, open questions, workspace-level decisions. Start at
   [docs/index.md](docs/index.md).
-- `docker-compose.yml` (to come) — starts dashboard, orchestrator and database.
+- `docker-compose.yml` — starts the database and the orchestrator (the dashboard is added once it
+  exists). Configuration comes from an uncommitted `.env`; `.env.example` is the template.
 
 ## Ownership first
 

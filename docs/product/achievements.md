@@ -1,6 +1,6 @@
 # Achievements
 
-> Recorded: 2026-12-21 · Module: `asso-achievements` · Players opt in at registration. Replaces the idle game.
+> Recorded: 2026-12-21 · Module: `asso-achievements` · Part of the meta-game: one opt-in at registration covers gacha and achievements. Replaces the idle game.
 
 ## Purpose
 
