@@ -78,4 +78,4 @@ See [open questions → Gacha](../open-questions.md#gacha). The most impactful:
 - **Deferral:** can a player postpone creating their character (for example, finish it at home), and
   for how long? v2 already persisted pending pulls (`gacha_pending_pulls`).
 - Image constraints: maximum size, formats, aspect ratio.
-- Is the scrap currency the same as the prestige currency ("home-arcade-dollars")?
+- ~~Is the scrap currency the same as the prestige currency?~~ Yes ([achievements A-D8](./achievements.md#a-d8--the-currency)).
