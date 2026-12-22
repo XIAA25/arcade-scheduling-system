@@ -38,6 +38,8 @@ Query 5, React Router, Playwright, API types generated from the backend's OpenAP
 - **A different stack** (for example Vue or Svelte): no reason to leave a stack Guillaume already maintains.
 - **Server-Sent Events from the start:** faster updates, but neither SSE nor polling wakes a phone in a pocket
   (mobile browsers suspend background pages), and the board endpoint makes polling cheap. Deferred, not rejected.
+  **Update 2026-12-22:** left out ([AR5](../open-questions.md#architecture)): no need for it was found. Polling stays
+  unless the delay or the load becomes a real problem at an event.
 - **A theme per colour defined in code** (fixed palettes to choose from): simpler, but an arcade could not use
   its own colour.
 
