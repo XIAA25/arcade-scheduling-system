@@ -84,7 +84,7 @@ count, that is first-in, first-out, as in v2.
 |--------|------|
 | Join | At the player's fair place (Q-D13). A free seat is offered right away; the player still has to accept |
 | Turn offer | Every free seat goes to the first waiting player who doesn't already hold an offer elsewhere (a player holds at most one offer at a time and keeps their place meanwhile). A player **playing** elsewhere is offered the seat too: see Q-D9 |
-| Accept | Within the accept timeout (global, 120 s by default; an admin setting later). Starts the play timer and resets the skip counter |
+| Accept | Within the accept timeout (global, 120 s by default; an admin setting, [S-D5](./settings-and-admin.md#s-d5--queue-settings-are-admin-settings-decided-2026-12-22-implemented)). Starts the play timer and resets the skip counter |
 | Skip / timeout | Behind the next waiting player who can take the seat, skip counter +1. If nobody else can take it, the player leaves the queue. An expired offer is handled exactly like a skip |
 | Leave | While waiting, or to decline an offer. Not while playing |
 | Done | Ends the play. The player is out of the queue and rejoins themselves |
@@ -123,8 +123,9 @@ Taken over from Queueing-System-v3 (the real predecessor, see
 [vision](./vision-and-scope.md#predecessor)): when a seat frees up on an activity you wait for while you're
 playing another, **you are offered it**.
 
-- The offer has a **shorter deadline**: 30 s by default (`ass.queue.cross-activity-turn-offer-timeout`;
-  an admin setting later, as in v3), instead of the normal 120 s. The deadline is fixed when the offer is
+- The offer has a **shorter deadline**: 30 s by default (an admin setting, as in v3:
+  [S-D5](./settings-and-admin.md#s-d5--queue-settings-are-admin-settings-decided-2026-12-22-implemented)), instead of
+  the normal 120 s. The deadline is fixed when the offer is
   made.
 - **Accepting switches activity:** your current play ends (recorded as `SWITCHED_ACTIVITY`, and counted
   if it reached that activity's minimum cycle time), the freed seat goes to the next player there, and
@@ -152,7 +153,8 @@ pause time; resuming while running changes nothing).
 ### Q-D11 — Courtesy cooldown (DECIDED 2026-12-21, implemented)
 
 As in v2 and v3: a player who finishes (done) or switches away while **nobody is waiting** for that
-activity cannot rejoin it for 10 s (`ass.queue.courtesy-cooldown`; an admin setting later), so others
+activity cannot rejoin it for 10 s by default (an admin setting, which 0 switches off:
+[S-D5](./settings-and-admin.md#s-d5--queue-settings-are-admin-settings-decided-2026-12-22-implemented)), so others
 get a chance first. It applies per activity: other activities can be joined at once. Kicks, skips, leaves
 and switch-offs start no cooldown, and an admin add ignores it.
 
@@ -195,8 +197,9 @@ The queue orders by the **fairness count** = cycles + forgiven cycles.
    not they are on it now**. If the player's count is more than **K** (maximum catch-up, **default 1**) below the
    pace, their forgiven cycles go up until they are exactly K below it. In one sentence: *nobody joins more
    than K behind the evening's pace.* K was 2 at first; 1 was decided 2026-12-21 after an outside review of the
-   rule, to be tried on real evenings. It is the property `ass.queue.max-catch-up-cycles` (an admin setting
-   later).
+   rule, to be tried on real evenings. It is an admin setting
+   ([S-D5](./settings-and-admin.md#s-d5--queue-settings-are-admin-settings-decided-2026-12-22-implemented));
+   0 means nobody catches up.
 2. They go in front of the first waiting player with a **higher** count, but never in front of a prioritized
    player. With an equal count they go behind (first-in, first-out).
 

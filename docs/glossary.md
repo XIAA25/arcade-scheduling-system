@@ -21,6 +21,7 @@ new word, add it here first.
 | **Player** | A registered user who takes part in queues. | `Player` | — |
 | **Admin** | A user with the admin role on this installation. | role `ADMIN` | PROPOSED (role-based) |
 | **Branding** | How an installation presents itself: the arcade's name, primary and secondary colours and logo, set by the admin. Code: `Branding` / `/api/branding`. |
+| **Queue settings** | The queue's admin settings: time to accept a turn, time to accept while playing elsewhere, courtesy cooldown, maximum catch-up. Code: `QueueSettings` / `/api/admin/settings/queue`. |
 | **Theme** | Light or dark, chosen by each player for their own device (or following the device). Not part of the branding. |
 | **Installation** | One running copy of the system: one arcade owner's docker compose. There is exactly one arcade per installation (no tenants). | — | DECIDED |
 | **Meta-game** | The gacha and the achievements together. A player opts in or out of both with **one** choice at registration. | `metaGameOptIn` / `meta_game_opt_in` | DECIDED |
@@ -37,7 +38,7 @@ new word, add it here first.
 | **Fairness count** | What the fair queue orders by, per player, activity and session: **cycles + forgiven cycles**. Lower goes first; equal counts keep first-in, first-out. |
 | **Pace** | Per activity and session: the highest fairness count any player reached on it this session, whether or not they are on it now. "Nobody joins more than K behind the evening's pace." |
 | **Forgiven cycles** | Cycles the system adds to a player's fairness count when they join more than the maximum catch-up behind the activity's **pace**. They are never played back. Only go up during a session. Code: `forgivenCycles`. |
-| **Maximum catch-up** | *K*: how many cycles behind the pace a joining player can be counted. Bounds a catch-up to about K extra turns. Default 1. Code: `ass.queue.max-catch-up-cycles`. |
+| **Maximum catch-up** | *K*: how many cycles behind the pace a joining player can be counted. Bounds a catch-up to about K extra turns. Default 1, an admin setting. Code: `QueueSettings.maxCatchUpCycles`. |
 | **Fairness credit** | What the fair queue stores per player, activity and session besides the cycles: the forgiven cycles and the catch-up counter. Code: `FairnessCredit` / table `queue_fairness_credit`. |
 | **Catch-up** | Joining in front of at least one waiting player because of a lower fairness count. Counted per player and shown for transparency; the queue never uses the counter. Code: `catchUps`. |
 | **Turn offer** | The moment a player is invited to play and must accept within the timeout (v2: "pending"). |

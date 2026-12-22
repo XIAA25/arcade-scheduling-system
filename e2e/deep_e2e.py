@@ -13,7 +13,8 @@ Standard library only. From the workspace root, with the stack running:
 
 It reads the admin credentials from .env. It ends any running session, restarts the backend container
 once (to check that timers survive a restart), creates players and activities named d<run>..., switches
-its activities off at the end and leaves the stack resumed with no session running. A run takes about
+its activities off at the end and leaves the stack resumed with no session running. It runs with the default
+queue settings (its waits assume them) and puts back the settings it found at the end. A run takes about
 five minutes because of the real waits (the longest is the 2-minute turn-offer timeout).
 """
 
@@ -476,6 +477,49 @@ def raw_get(url):
         return error.code, error.headers, error.read()
 
 
+SETTINGS = "/api/admin/settings/queue"
+DEFAULT_QUEUE_SETTINGS = {"turnOfferSeconds": 120, "crossActivityTurnOfferSeconds": 30,
+                          "courtesyCooldownSeconds": 10, "maxCatchUpCycles": 1}
+
+
+def queue_settings(admin):
+    section("5d. Queue settings (admin)")
+    viewer = player("settings")
+    check("anonymous visitors cannot read the queue settings", anonymous("GET", SETTINGS).status == 401)
+    check("players cannot read the queue settings", viewer.call("GET", SETTINGS).status == 403)
+    check("players cannot change the queue settings", viewer.call("PUT", SETTINGS, DEFAULT_QUEUE_SETTINGS).status == 403)
+    check("the admin reads the queue settings", admin.call("GET", SETTINGS).body == DEFAULT_QUEUE_SETTINGS)
+    for body, reason in [
+        (dict(DEFAULT_QUEUE_SETTINGS, turnOfferSeconds=29), "between 30 and 600 seconds"),
+        (dict(DEFAULT_QUEUE_SETTINGS, turnOfferSeconds=40, crossActivityTurnOfferSeconds=50), "cannot be longer"),
+        (dict(DEFAULT_QUEUE_SETTINGS, courtesyCooldownSeconds=301), "between 0 and 300 seconds"),
+        (dict(DEFAULT_QUEUE_SETTINGS, maxCatchUpCycles=11), "between 0 and 10 cycles"),
+    ]:
+        refused = admin.call("PUT", SETTINGS, body)
+        check(f"refused: {reason}", refused.status == 400 and reason in refused.body.get("detail", ""), detail(refused))
+    incomplete = admin.call("PUT", SETTINGS, {"turnOfferSeconds": 60})
+    check("an incomplete body is refused", incomplete.status == 400, detail(incomplete))
+    check("refusals stored nothing", admin.call("GET", SETTINGS).body == DEFAULT_QUEUE_SETTINGS)
+
+    changed = {"turnOfferSeconds": 45, "crossActivityTurnOfferSeconds": 15,
+               "courtesyCooldownSeconds": 0, "maxCatchUpCycles": 2}
+    saved = admin.call("PUT", SETTINGS, changed)
+    check("the admin saves valid settings", saved.status == 200 and saved.body == changed, detail(saved))
+    check("players get them with the board", viewer.call("GET", "/api/board").body.get("queueSettings") == changed)
+    a1 = create_activity(admin, "settings", capacity=1)
+    viewer.call("POST", q(a1, "join"))
+    view = queue_of(viewer, a1)
+    offer = seconds_between(view["now"], view["offered"][0]["offerExpiresAt"])
+    check("the next offer uses the new time to accept", 45 - CLOCK_MARGIN <= offer <= 45 + CLOCK_MARGIN, offer)
+    viewer.call("POST", q(a1, "accept"))
+    viewer.call("POST", q(a1, "done"))
+    again = viewer.call("POST", q(a1, "join"))
+    check("a cooldown of 0 lets the player rejoin at once", again.status == 200, detail(again))
+    viewer.call("POST", q(a1, "leave"))
+    admin.call("PUT", SETTINGS, DEFAULT_QUEUE_SETTINGS)
+    update_activity(admin, a1, enabled=False)
+
+
 def board_branding_dashboard(admin):
     section("5c. Board, branding, images and the dashboard")
     dashboard = os.environ.get("E2E_DASHBOARD_URL") or f"http://localhost:{env_values().get('DASHBOARD_PORT', '80') or '80'}"
@@ -786,6 +830,7 @@ def timeout_across_restart(admin):
     deadline = seconds_between(view["now"], view["offered"][0]["offerExpiresAt"])
     check("a normal offer lasts 120 s", 120 - CLOCK_MARGIN <= deadline <= 120 + CLOCK_MARGIN, deadline)
     started = time.monotonic()
+    check_settings_after_restart = settings_across_restart(admin)
     time.sleep(10)
     subprocess.run([*COMPOSE, "restart", "orchestrator"], cwd=ROOT, check=True, capture_output=True)
     while True:
@@ -796,6 +841,7 @@ def timeout_across_restart(admin):
             time.sleep(1)
     print(f"  backend restarted ({time.monotonic() - started:.0f} s in)")
     check("logins survive the restart", first.call("GET", "/api/users/me").status == 200)
+    check_settings_after_restart()
     time.sleep(max(0, 120 - 4 * CLOCK_MARGIN - (time.monotonic() - started)))
     check("shortly before 120 s the offer is still open", names(queue_of(second, t1)["offered"]) == [first.username])
     time.sleep(max(0, 120 + 4 * CLOCK_MARGIN - (time.monotonic() - started)))
@@ -803,6 +849,16 @@ def timeout_across_restart(admin):
     check("shortly after 120 s the expired offer moved on (scheduler, after a restart)",
           names(view["offered"]) == [second.username] and names(view["waiting"]) == [first.username] and view["waiting"][0]["skipCount"] == 1, view)
     update_activity(admin, t1, enabled=False)
+
+
+def settings_across_restart(admin):
+    """Called while the backend restarts in section 9: a changed setting is read back from the database."""
+    changed = dict(DEFAULT_QUEUE_SETTINGS, courtesyCooldownSeconds=7)
+    admin.call("PUT", SETTINGS, changed)
+    return lambda: (
+        check("queue settings survive a backend restart", admin.call("GET", SETTINGS).body == changed),
+        admin.call("PUT", SETTINGS, DEFAULT_QUEUE_SETTINGS),
+    )
 
 
 def stress_and_database():
@@ -854,6 +910,9 @@ def main():
         return 2
     admin.call("POST", "/api/admin/queue/resume")
     admin.call("POST", "/api/admin/sessions/end")  # start from "no session running"
+    # The waits below assume the default queue settings: run with them, put back what was found at the end.
+    original_settings = admin.call("GET", SETTINGS).body
+    admin.call("PUT", SETTINGS, DEFAULT_QUEUE_SETTINGS)
     try:
         platform()
         admin = authentication(values["ADMIN_USERNAME"], values["ADMIN_PASSWORD"]) or admin
@@ -861,6 +920,7 @@ def main():
         session = sessions_before_start(admin)
         queue_core(admin)
         fair_queue(admin)
+        queue_settings(admin)
         board_branding_dashboard(admin)
         real_time(admin)
         admin_actions(admin)
@@ -873,6 +933,9 @@ def main():
     finally:
         admin.call("POST", "/api/admin/queue/resume")
         admin.call("POST", "/api/admin/sessions/end")
+        restored = admin.call("PUT", SETTINGS, original_settings)
+        if restored.status != 200:
+            print(f"  WARNING: the queue settings could not be put back: {detail(restored)}")
         for activity in created_activities:
             body = {key: activity[key] for key in ("name", "capacity", "minimumCycleSeconds")}
             body["enabled"] = False
