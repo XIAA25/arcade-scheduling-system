@@ -82,6 +82,6 @@ on them (see [open questions](../open-questions.md)):
 - Global pause of all queues
 - Optional Discord DM when your turn starts, and for dinner reminders
 - Presence tracking ("active today"), used by the dinner poll
-- Admin-approved password reset, ban/unban, delete user
+- Password reset with a code from the admin, ban/unban (no delete)
 - Real-time push of state changes to all connected screens (v2: Server-Sent Events)
 - QR code to join from a phone

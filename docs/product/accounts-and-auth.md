@@ -12,7 +12,7 @@ v2 behaviour, from `app/routes/auth.py`, `app/routes/admin.py` and `app/database
 |---------|-----------|
 | Register / login / logout | Username + password. bcrypt hash. Persistent session token in a cookie |
 | Forgot password | The player requests a reset. The **admin approves or denies** it. Approval produces a reset link. **Replaced by Au-D5** |
-| Ban / unban | Admin |
+| Ban / unban | Admin. **Implemented** (Au-D6) |
 | Delete user | Admin. **Dropped** (decided 2026-12-22): banning archives a player instead |
 | Discord user ID | Optional, set by the player, used for DMs. **Implemented** ([queue Q-D15](./queue.md#q-d15--its-your-turn-as-a-discord-message-decided-2026-12-22-implemented)) |
 
@@ -61,6 +61,21 @@ exists.
 - **Not for admins** (decided 2026-12-22): an admin owns the PC, and their password is the one in `.env` (Au-D4). It
   cannot be changed or reset in the app, so `.env` always says the right one. `.env` is only read when the account is
   first created: editing it later does not change the password either.
+
+### Au-D6 — Banning (DECIDED 2026-12-22, implemented)
+
+An admin bans a player on the Players page, and can unban them. Accounts are never deleted.
+
+- **The player leaves every queue at once.** A play ends as with a kick (`KICKED`, counted if it reached the minimum
+  cycle time), and the seat is offered to the next player.
+- **They are logged out on every device** and cannot log in. After the right password the login page says "This account
+  is banned". A reset code does not get them in either.
+- **They are hidden** from the player picker, and listed under "Banned" on the Players page.
+- **Everything is kept:** their past plays, and their username, which nobody else can take.
+- **Banning always works**, also while the queues are paused (the free seat is then offered when they resume) or no
+  session runs.
+- **After an unban** they log in with the same password. They do not get their old places back.
+- **An admin cannot be banned:** the only one could then not be unbanned.
 
 ## Proposed changes
 
