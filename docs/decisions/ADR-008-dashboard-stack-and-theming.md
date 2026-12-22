@@ -20,7 +20,7 @@ Query 5, React Router, Playwright, API types generated from the backend's OpenAP
   in development). The login cookies (`SameSite=Lax`, ADR-006) then work and the backend needs no CORS.
 - **Data flow: polling.** The main screen polls `GET /api/board`, which returns everything at once (every
   activity that is on with its queue, the pause, the session, the queue settings, the server's time) at a fixed
-  cost: 9 SQL statements whatever the number of activities or players. Live updates (AR5) can later be added as a
+  cost: 10 SQL statements whatever the number of activities or players. Live updates (AR5) can later be added as a
   "something changed" signal that triggers the same refetch, so the polling code is not thrown away.
 - **Theming:** a design system (`ass-dashboard/DESIGN.md`, approved from mockups) with tokens in CSS
   variables. Neutrals switch per theme (light or dark, each player's choice, kept on their device); the admin's
