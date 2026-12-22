@@ -285,7 +285,18 @@ mockups); the product decisions are:
   stand still at the pause.
 - **The admin runs the event from the same screen**: an event bar (running since, players in queues) to start
   the event, pause and resume the queues, and end the event (confirmed). On screen it is an **event**, never an
-  "evening": it may be an afternoon. Managing activities and the per-queue admin actions are the next step.
+  "evening": it may be an afternoon.
+- **The admin acts on players in the queue sheet** (decided 2026-12-22): a player's details hold the actions of Q-D4,
+  worded Put first (prioritize), Set playing, Remove from the queue and End their play (both kick). Removing and
+  ending a play ask first: the player loses their place, and adding them again may not restore it. "Add a player"
+  opens a picker with every account and where they are now.
+- **Set playing is shown only when it can work** (decided 2026-12-22): for a player offered a turn, or when a seat is
+  free. A freed seat is offered at once to the next in line, so putting a chosen waiting player on takes three
+  steps: Put first, End their play (whoever has the seat), Set playing. It also needs nobody else prioritized before
+  them and no offer elsewhere. A single "play instead of" action was considered and left out until real events show
+  the need.
+- **Activities page** (decided 2026-12-22): the admin adds, edits and switches activities there. Switching off asks
+  first only when someone is on the activity. While the queues are paused only adding is possible (Q-D10).
 - **Polling**: every 2 seconds, also in a background tab, and right after every action.
 
 ## Carried over from v2 (CONFIRMED 2026-12-21)
