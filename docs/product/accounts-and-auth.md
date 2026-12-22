@@ -21,7 +21,7 @@ v2 behaviour, from `app/routes/auth.py`, `app/routes/admin.py` and `app/database
 At registration the player chooses whether to take part in the **meta-game**: the gacha and the
 achievements **together, as one choice** (decided 2026-12-21; originally two separate opt-ins). The
 choice is **required** in the registration request, with no silent default (implemented in step 1
-as `metaGameOptIn`).
+as `metaGameOptIn`). It can be changed later (Au-D7).
 
 ### Au-D3 — Login session: signed token in an HttpOnly cookie, adapted for a LAN (DECIDED 2026-12-21)
 
@@ -77,15 +77,19 @@ An admin bans a player on the Players page, and can unban them. Accounts are nev
 - **After an unban** they log in with the same password. They do not get their old places back.
 - **An admin cannot be banned:** the only one could then not be unbanned.
 
+### Au-D7 — Switching the meta-game on or off (DECIDED 2026-12-22, implemented)
+
+Everyone, admins too, can change their choice later: "Meta-game" in the account menu (`PUT /api/users/me/meta-game`).
+
+- **Off:** no achievement pages, no new unlocks, not on the leaderboard. Nothing is deleted.
+- **On again:** everything is back, and what they played in between counts.
+
+The switch exists; the achievements follow it as they are built
+([steps](./achievements.md#steps)).
+
 ## Proposed changes
 
 ### Au-P1 — Admin is a role, not the username `admin` (PROPOSED)
 
 v2 treats the user named `admin` (case-insensitive) as admin. For other installations (goal G4), the
 admin should be a role. That also allows more than one admin.
-
-## Open questions
-
-- Can a player change the meta-game opt-in after registration?
-- What does an opted-out player see? (Hidden sections, or visible but disabled?)
-

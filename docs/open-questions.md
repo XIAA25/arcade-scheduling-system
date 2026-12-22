@@ -33,7 +33,7 @@
 | AR4 | Authentication: login session in a cookie, or JWT (reference project: raw JWT in `Authorization`)? | Auth, real-time | Linked to AR5: SSE's `EventSource` cannot send headers, which favours an HttpOnly cookie | **Resolved 2026-12-21:** JWT in HttpOnly cookies, same origin, `SameSite=Lax`, `Secure` configurable ([accounts](./product/accounts-and-auth.md#au-d3--login-session-signed-token-in-an-httponly-cookie-adapted-for-a-lan-decided-2026-12-21)) |
 | AR5 | Real-time push: SSE or WebSocket? | Queue UI | SSE (one-way is enough, v2 proved it) | **Resolved 2026-12-22:** neither. The dashboard keeps polling `GET /api/board` every 2 seconds: simpler, and no need for a push was found. If the delay or the load becomes a real problem at an event, SSE ([architecture](../ass-orchestrator/docs/architecture.md#real-time-updates-polling-decided-2026-12-22)) |
 | AR6 | Facade naming `<Feature>Facade` / `<Feature>FacadeImpl` | First feature | As proposed | **Resolved 2026-12-21:** applied with `QueueFacade` / `QueueFacadeImpl` |
-| AR7 | Which module owns the currency wallet (gacha, or core because gacha and achievements both change it)? | Gacha, achievements | — | Open |
+| AR7 | Which module owns the currency wallet (gacha, or core because gacha and achievements both change it)? | Gacha, achievements | — | **Resolved 2026-12-22:** core, as a list of transactions ([achievements A-D8](./product/achievements.md#a-d8--the-currency)) |
 | AR8 | Frontend technology for `ass-dashboard` | Dashboard | Not part of this task | **Resolved 2026-12-21:** React + TypeScript + Vite + Tailwind + TanStack Query, as in the reference project ([ADR-008](./decisions/ADR-008-dashboard-stack-and-theming.md)) |
 | AR9 | Multi-tenant (one server, many arcades) or one installation per arcade? | Everything (tenant id in every table or not) | One installation per arcade | **Resolved 2026-12-21:** one installation per arcade, no tenant id |
 
@@ -73,7 +73,7 @@
 | G3 | Moderation of player-created characters: approval step? Admin edit/remove? | Open |
 | G4 | Can an extend be deferred? Until when? | Open |
 | G5 | Image limits (size, formats, aspect ratio) | Open |
-| G6 | Same currency for scrap and prestige? | Open |
+| G6 | Same currency for scrap and prestige? | **Resolved 2026-12-22:** yes, one currency ([achievements A-D8](./product/achievements.md#a-d8--the-currency)) |
 | G7 | Adaptive base/extend formula | Open — "for later" |
 | G8 | Base-set upload format (zip with manifest? one by one in the dashboard? v2 folder layout import?) | Open |
 
@@ -81,18 +81,18 @@
 
 | # | Question | Status |
 |---|----------|--------|
-| A1 | Prestige threshold X: global or per achievement set? | Open |
-| A2 | What is the permanent prestige bonus? | Open |
-| A3 | Do permanent achievements give rewards? | Open |
-| A4 | Which metrics can conditions use besides cycles per activity? | Open |
-| A5 | Retroactive progress when an admin adds an achievement? | Open |
-| A6 | Visibility to other players (leaderboard, profiles)? | Open |
+| A1 | Prestige threshold X: global or per achievement set? | **Resolved 2026-12-22:** global, an admin setting, 8 by default ([A-D4](./product/achievements.md#a-d4--prestige)) |
+| A2 | What is the permanent prestige bonus? | **Resolved 2026-12-22:** decided with the gacha; the idea is +1% when scrapping, per prestige, up to 200 ([A-D4](./product/achievements.md#a-d4--prestige)) |
+| A3 | Do permanent achievements give rewards? | **Resolved 2026-12-22:** yes, every level does ([A-D3](./product/achievements.md#a-d3--rewards)) |
+| A4 | Which metrics can conditions use besides cycles per activity? | **Resolved 2026-12-22:** a fixed list ([A-D1](./product/achievements.md#a-d1--the-admin-writes-achievements-as-a-sentence)) |
+| A5 | Retroactive progress when an admin adds an achievement? | **Resolved 2026-12-22:** yes: all-time for permanent ones, since the last prestige for repeatable ones ([A-D2](./product/achievements.md#a-d2--resets-after-prestige)) |
+| A6 | Visibility to other players (leaderboard, profiles)? | **Resolved 2026-12-22:** both, with secret achievements ([A-D5](./product/achievements.md#a-d5--leaderboard), [A-D6](./product/achievements.md#a-d6--secret-achievements)) |
 
 ## Accounts
 
 | # | Question | Status |
 |---|----------|--------|
-| AC1 | Can the meta-game opt-in be changed after registration? | Open |
-| AC2 | What do opted-out players see? | Open |
+| AC1 | Can the meta-game opt-in be changed after registration? | **Resolved 2026-12-22:** yes, at any time ([accounts Au-D7](./product/accounts-and-auth.md#au-d7--switching-the-meta-game-on-or-off-decided-2026-12-22-implemented)) |
+| AC2 | What do opted-out players see? | **Resolved 2026-12-22:** no menu link; the page offers to switch it on ([A-D10](./product/achievements.md#a-d10--what-players-see)) |
 | AC3 | How is the first admin created on a fresh installation? | **Resolved 2026-12-21:** `ADMIN_USERNAME` / `ADMIN_PASSWORD` environment variables at startup |
 | AC4 | Admin as a role instead of username `admin` | **Resolved 2026-12-21 (step 1):** implemented (roles `ADMIN`, `PLAYER`) |

@@ -24,7 +24,7 @@ new word, add it here first.
 | **Queue settings** | The queue's admin settings: time to accept a turn, time to accept while playing elsewhere, courtesy cooldown, maximum catch-up. Code: `QueueSettings` / `/api/admin/settings/queue`. |
 | **Theme** | Light or dark, chosen by each player for their own device (or following the device). Not part of the branding. |
 | **Installation** | One running copy of the system: one arcade owner's docker compose. There is exactly one arcade per installation (no tenants). | — | DECIDED |
-| **Meta-game** | The gacha and the achievements together. A player opts in or out of both with **one** choice at registration. | `metaGameOptIn` / `meta_game_opt_in` | DECIDED |
+| **Meta-game** | The gacha and the achievements together. A player opts in or out of both with **one** choice at registration, and can change it later. | `metaGameOptIn` / `meta_game_opt_in` | DECIDED |
 | **Login session** | A player's authenticated login. Never just "session". | — | DECIDED (consequence of "session" = evening) |
 | **Reset code** | What the admin gives a player who forgot their password: works once, for an hour. Code: `PasswordResetCode`. |
 | **Ban** | An admin locks a player's account: out of every queue, logged out and hidden, with everything kept until an unban. Code: `BanService`, `bannedAt`. |
@@ -59,16 +59,22 @@ new word, add it here first.
 | **Discovered** | A character that at least one player owns. **ASSUMED** definition. |
 | **Collection** | The characters a player owns, with counts. |
 | **Scrap** | Exchange owned characters for currency. |
-| **Currency** | The spendable resource. Its display name is configurable ("home-arcade-dollars"). Whether scrap currency and prestige currency are the same is OPEN. |
+| **Currency** | The spendable resource. Its display name is configurable ("home-arcade-dollars"). One currency for rewards, prestige, scrapping and pulls. Its balance is the sum of its transactions. |
 
 ## Achievements
 
 | Term | Definition |
 |------|-----------|
-| **Permanent achievement** | Unlocked once, kept forever. |
-| **Repeatable achievement** | Unlockable once per **run**. Reset by prestige. |
+| **Achievement** | One level of an achievement rule, on one activity: the unit everything counts in. "Cycles on any activity reach 1 / 3 / 10" with six activities is 18 achievements. |
+| **Statistic** | What an achievement counts: cycles, total hours, different activities played… A fixed list in code. |
+| **Level** | A number the statistic must reach, with its reward. |
+| **Any activity** | Each activity separately. **All activities together** is one total over all of them. |
+| **Unlock** | A player getting an achievement. Stored with the reward it paid. |
+| **Permanent achievement** | Counts the all-time total. Unlocked once, kept forever. |
+| **Repeatable achievement** | "Resets after prestige": counts since the last prestige, unlockable once per **run**. |
+| **Secret achievement** | A permanent achievement whose details only those who have it can see. |
 | **Run** | The period between two prestiges. Unrelated to sessions: a run spans as many sessions as it takes. |
-| **Prestige** | An optional action, available after unlocking a configured number of repeatable achievements. It grants currency and a permanent bonus (stackable up to a limit), then resets repeatable achievements and starts a new run. |
+| **Prestige** | An optional action, available after unlocking a configured number of repeatable achievements. It grants currency, then resets repeatable achievements and starts a new run. A permanent bonus comes with the gacha. |
 
 ## Dinner
 

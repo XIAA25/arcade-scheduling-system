@@ -1,6 +1,8 @@
 # Achievements
 
-> Recorded: 2026-12-21 · Module: `asso-achievements` · Part of the meta-game: one opt-in at registration covers gacha and achievements. Replaces the idle game.
+> Recorded: 2026-12-21 · Designed and approved: 2026-12-22 · Module: `asso-achievements` · Part of the meta-game: one opt-in covers gacha and achievements. Replaces the idle game.
+>
+> Status: built in steps, see [Steps](#steps). Only the ones marked done exist.
 
 ## Purpose
 
@@ -8,58 +10,131 @@ Reward playing, and in particular reward playing **different** activities. When 
 across activities, everyone waits less. This replaces v2's idle game (Crystal Mine), which was popular
 but kept people on their phones instead of socialising.
 
-## Decisions
+## The unit
 
-### A-D1 — Two kinds of achievements (DECIDED)
+**One achievement = one level, on one activity.** "Cycles on any activity reach 1 / 3 / 10" with six activities is 18
+achievements. Unlocks, rewards, the leaderboard, prestige and secrets all count in this unit.
 
-| Kind | Behaviour |
-|------|-----------|
-| **Permanent** | Unlocked once, kept forever |
-| **Repeatable** | Belongs to the current **run**. Reset when the player prestiges |
+## Decisions (all DECIDED 2026-12-22)
 
-### A-D2 — Repeatable achievements are tiered per activity (DECIDED)
+### A-D1 — The admin writes achievements as a sentence
 
-Example: "Play 1 cycle of maimai", "Play 3 cycles of maimai", "Play 10 cycles of maimai", and the same
-for the other activities (other kinds of repeatable achievements may come later). Low tiers are easy.
-High tiers take time.
+**[statistic]** on **[where]** reaches **[one or more levels]**, with a **[reward per level]**. The statistics are a
+fixed list in code; a new kind needs code.
 
-**Why:** players are pushed to play several activities, not only their favourite, which lowers queue
-times for everyone.
+| Where | Meaning |
+|-------|---------|
+| **One activity** | "1000 hours in maimai" |
+| **Any activity** | Each activity separately: one rule instead of one per game. A new activity gets it automatically |
+| **All activities together** | One total: "1000 hours overall" |
 
-### A-D3 — Prestige loop (DECIDED)
+| Statistic | Where | Notes |
+|-----------|-------|-------|
+| Cycles | all three | Only plays that counted |
+| Total hours | all three | Only plays that counted; whole hours |
+| Different activities played | — | |
+| First voter in a dinner poll | — | Counted from when it is recorded; older polls have none |
+| Times prestiged | — | Always permanent |
+| Given by the admin | — | No statistic: the admin awards it by hand |
 
-```
-play activities → unlock repeatable achievements → after X of them, prestige becomes available
-     ▲                                                              │
-     └──────────── repeatable achievements reset (new run) ◄────────┘
-                       + currency ("home-arcade-dollars", name configurable) to buy pulls
-                       + a permanent bonus, stackable up to a configured limit
-```
+Dropped: anything about the length or average time of a single play.
 
-Prestige is something the player **can** do once eligible. **ASSUMED:** it is optional, not automatic.
+### A-D2 — "Resets after prestige"
 
-### A-D4 — Achievements are admin-configurable (DECIDED)
+One kind of achievement, with a flag:
 
-Admins can add achievements (and more) through admin settings, instead of having them hard-coded.
+- **Off (permanent):** counts the all-time total, past plays included. Each level is unlocked once, ever.
+- **On (repeatable):** counts only since the player's last prestige. Each level can be unlocked once per
+  [run](../glossary.md#achievements).
 
-## Design note (PROPOSED, to validate when this module is designed)
+### A-D3 — Rewards
 
-Compute achievement progress from durable facts, mainly the recorded cycles, instead of
-keeping independent counters that are incremented by events. **Why:** admins will add or change
-achievements while the system is running. If progress is derived from stored facts, it can be
-recalculated, and a missed or failed event cannot corrupt it.
+Every level pays a reward in the [currency](#a-d8--the-currency). Hundreds work better than units: the later +1% bonus
+is invisible on a reward of 5.
 
-Trade-off: if `asso-achievements` is later extracted into a microservice, it can no longer read the
-queue tables. It would then need the cycle-completed events or an API. See
-[architecture → cross-feature communication](../../ass-orchestrator/docs/architecture.md#cross-feature-communication).
+### A-D4 — Prestige
 
-## Open questions
+- Possible after a number of repeatable unlocks in the current run: an admin setting, **8** by default. Optional, never
+  automatic.
+- It pays a currency reward (an admin setting) and starts a new run. Permanent achievements, currency and the
+  collection stay. Progress carries over between sessions.
+- **Aim:** a casual player with some variety gets there about once per session, twice at most. With levels 1 / 3 / 10,
+  the fewest cycles needed are:
 
-See [open questions → Achievements](../open-questions.md#achievements). Summary:
+| Activities played | 6 unlocks | **8 unlocks** | 10 unlocks |
+|---|---|---|---|
+| 3 | 9 | **23** | impossible |
+| 4 | 8 | **12** | 26 |
+| 6 | 6 | **10** | 14 |
+| 8 | 6 | **8** | 12 |
 
-- What is X (repeatable achievements needed to prestige)? Is it a global setting?
-- What is the permanent bonus? (Currency multiplier? Better gacha odds? Something else?)
-- Do permanent achievements give rewards?
-- Which metrics can an achievement condition use besides cycles per activity?
-- When an admin adds an achievement, does it count past activity retroactively?
-- Are achievements and prestige levels visible to other players (leaderboard, profile)?
+  The guess of 10-15 cycles per evening is **ASSUMED**: check it after a real event. Every repeatable achievement
+  added makes prestige easier, so the settings screen says how many a run offers and warns when that is below the
+  threshold.
+- **The permanent bonus comes with the gacha.** The idea: +1% currency when scrapping, per prestige, up to 200
+  prestiges. Until then only the number of prestiges is stored.
+
+### A-D5 — Leaderboard
+
+Each player's number of permanent achievements and of prestiges, sorted by permanent achievements, then prestiges.
+Choosing a player shows what they unlocked. Not on it: banned players, players without the meta-game, and players who
+have neither an achievement nor a prestige.
+
+### A-D6 — Secret achievements
+
+Permanent ones only. On someone else's page, a player who does not have it sees "Secret achievement". On their own page
+they see how many secret ones are left. Whoever has it sees everything. **The server leaves the details out** (id,
+name, sentence, activity, date, reward); hiding them in the browser is not enough.
+
+### A-D7 — Changing achievements
+
+- **Creating or changing one can unlock it for many players at once and pays them all.** Payments cannot be taken back,
+  so the form first shows, from the server, how many achievements it unlocks, for how many players, for how much.
+- **Once someone has it,** the admin can still change the name, whether it is secret, on/off, add levels, and change
+  rewards (for future unlocks only). The statistic, the activity, "resets after prestige" and the levels someone has
+  are fixed. For a wrong rule: switch it off and make a new one.
+- **An achievement that is off** can't be unlocked. Whoever has it keeps it, and it still counts. Never deleted.
+- **An activity that is off:** its past plays still count, but it is no longer listed as something to do. Otherwise the
+  play that ends when the admin switches the activity off could never count.
+
+### A-D8 — The currency
+
+- One currency for rewards, prestige, pulls and scrapping characters. The admin sets its name.
+- **It lives in `asso-core`, as a list of transactions** (player, amount, reason); the balance is their sum. The
+  achievements add to it and the gacha will spend from it, without depending on each other. A stored balance would be
+  faster, but could not explain itself and could drift from the unlocks.
+
+### A-D9 — Progress comes from the recorded plays
+
+There are no counters. One method, "check these players", reads their totals, compares them with the levels, and stores
+and pays what is missing. Running it twice changes nothing. It runs after a counted cycle or a first dinner vote; when an
+achievement is created, changed or switched on; when a player prestiges or switches the meta-game on; and for everyone
+at startup. A check that fails loses nothing: the next one finds the same plays.
+
+- **Each unlock is stored with the reward it paid,** so later changes by the admin never take it away.
+- **One lock for every meta-game change,** as for the queues and the dinner: two simultaneous requests never unlock,
+  pay or prestige twice.
+- **After the play is saved, in the background:** it never slows down or breaks the queue.
+- **Accepted limit:** a play that ends within the same few milliseconds as that player's prestige may count for neither
+  run. Permanent totals are not affected.
+- **When extracted into a microservice**, this module needs the totals over an API: it already gets them only through
+  `QueueFacade` and `DinnerFacade`.
+
+### A-D10 — What players see
+
+- **Achievements page:** every achievement in one open list, each with its progress, sortable. Nothing is hidden behind
+  a tap.
+- **An unlock is announced clearly on screen,** naming the achievements unlocked. No Discord message.
+- **Without the meta-game:** no menu link; the page's address shows one line and a way to switch it on. Not on the
+  leaderboard, and the server refuses the rest
+  ([Au-D7](./accounts-and-auth.md#au-d7--switching-the-meta-game-on-or-off-decided-2026-12-22-implemented)).
+
+## Steps
+
+1. **Meta-game switch** — done.
+2. Create and manage achievements: cycles, hours, different activities. Nothing unlocks yet.
+3. Unlock and pay: the currency, the lock, the check, the preview, the player's own page.
+4. Prestige: "resets after prestige", its settings, times prestiged.
+5. Other players: leaderboard, player pages, secrets.
+6. First dinner voter, and achievements given by the admin.
+7. Announcing an unlock on screen.
