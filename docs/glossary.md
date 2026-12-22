@@ -27,6 +27,7 @@ new word, add it here first.
 | **Meta-game** | The gacha and the achievements together. A player opts in or out of both with **one** choice at registration. | `metaGameOptIn` / `meta_game_opt_in` | DECIDED |
 | **Login session** | A player's authenticated login. Never just "session". | — | DECIDED (consequence of "session" = evening) |
 | **Reset code** | What the admin gives a player who forgot their password: works once, for an hour. Code: `PasswordResetCode`. |
+| **Ban** | An admin locks a player's account: out of every queue, logged out and hidden, with everything kept until an unban. Code: `BanService`, `bannedAt`. |
 
 ## Queue
 
