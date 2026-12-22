@@ -37,6 +37,8 @@ jobs:
             echo "COOKIE_SECURE=false"
             echo "DASHBOARD_PORT=80"
             echo "ADMIN_USERNAME=admin"
+            echo "DISCORD_BOT_TOKEN=test-stack"
+            echo "DISCORD_API_URL=http://discord.invalid"
             echo "ADMIN_PASSWORD=$(openssl rand -hex 16)"
           } > .env
 

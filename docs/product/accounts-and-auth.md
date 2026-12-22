@@ -14,7 +14,7 @@ v2 behaviour, from `app/routes/auth.py`, `app/routes/admin.py` and `app/database
 | Forgot password | The player requests a reset. The **admin approves or denies** it. Approval produces a reset link |
 | Ban / unban | Admin |
 | Delete user | Admin |
-| Discord user ID | Optional, set by the player, used for DMs |
+| Discord user ID | Optional, set by the player, used for DMs. **Implemented** ([queue Q-D15](./queue.md#q-d15--its-your-turn-as-a-discord-message-decided-2026-12-22-implemented)) |
 
 ### Au-D2 — One opt-in to the meta-game at registration (DECIDED)
 

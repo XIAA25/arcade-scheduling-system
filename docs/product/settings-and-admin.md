@@ -76,7 +76,7 @@ variable in docker compose).
 | `DINNER_OPTIONS`, `DINNER_RANK_FIELDS` | Restaurants | Admin setting |
 | `APP_TIMEZONE` | Display timezone | Deployment setting (env) |
 | `BASE_URL` / QR URL | Public URL for QR code | Deployment setting (env) |
-| `DISCORD_BOT_TOKEN` | Discord bot secret | Deployment setting (env). **Never** stored in DB settings or committed |
+| `DISCORD_BOT_TOKEN` | Discord bot secret | **Implemented:** Deployment setting (env). **Never** stored in DB settings or committed |
 | `SERVER_PORT` | Port | Deployment setting (env) |
 
 ## Already in Queueing-System-v3 (the real predecessor)

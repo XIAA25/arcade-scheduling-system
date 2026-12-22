@@ -31,6 +31,9 @@ services:
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
+      # Only set by tests, so that they never reach the real Discord
+      DISCORD_API_URL: ${DISCORD_API_URL:-https://discord.com/api/v10}
     ports:
       # Swagger UI and direct API access for development: http://localhost:8080/swagger
       - "8080:8080"
