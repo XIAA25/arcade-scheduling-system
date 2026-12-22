@@ -93,17 +93,22 @@ name, sentence, activity, date, reward); hiding them in the browser is not enoug
 ### A-D7 — Changing achievements
 
 - **Creating or changing one can unlock it for many players at once and pays them all.** Payments cannot be taken back,
-  so the form first shows, from the server, how many achievements it unlocks, for how many players, for how much.
+  so the form first shows, from the server, how many achievements it unlocks, for how many players, for how much. For an
+  achievement that is off, it shows what switching it on would unlock.
 - **Once someone has it,** the admin can still change the name, whether it is secret, on/off, add levels, and change
   rewards (for future unlocks only). The statistic, the activity, "resets after prestige" and the levels someone has
   are fixed. For a wrong rule: switch it off and make a new one.
+- **Switching one on** unlocks and pays it at once for everyone who already reached it, without asking first. Nobody is
+  paid again for what they already have.
 - **An achievement that is off** can't be unlocked. Whoever has it keeps it, and it still counts. Never deleted.
 - **An activity that is off:** its past plays still count, but it is no longer listed as something to do. Otherwise the
   play that ends when the admin switches the activity off could never count.
 
 ### A-D8 — The currency
 
-- One currency for rewards, prestige, pulls and scrapping characters. The admin sets its name.
+- One currency for rewards, prestige, pulls and scrapping characters. The admin sets its name on the Branding screen
+  ([S-D3](./settings-and-admin.md#s-d3--branding-name-two-colours-and-logo-decided-2026-12-21-implemented)); until then
+  it is "coins".
 - **It lives in `asso-core`, as a list of transactions** (player, amount, reason); the balance is their sum. The
   achievements add to it and the gacha will spend from it, without depending on each other. A stored balance would be
   faster, but could not explain itself and could drift from the unlocks.
@@ -126,8 +131,8 @@ at startup. A check that fails loses nothing: the next one finds the same plays.
 
 ### A-D10 — What players see
 
-- **Achievements page:** every achievement in one open list, each with its progress, sortable. Nothing is hidden behind
-  a tap.
+- **Achievements page:** every achievement in one open list, each with its progress, sortable (closest to unlocking,
+  recently unlocked, biggest next reward, name). Nothing is hidden behind a tap. The balance is at the top.
 - **"Any activity" shows one line per activity,** with the progress to the next level ("maimai: 2 of 3 cycles"), not one
   line per level.
 - **The admin's page** is reached from a "Manage" button on the achievements page and from the account menu, not from the
@@ -140,9 +145,9 @@ at startup. A check that fails loses nothing: the next one finds the same plays.
 ## Steps
 
 1. **Meta-game switch** — done.
-2. **Create and manage achievements** — done: cycles, hours, different activities. Nothing unlocks yet, so everything can
-   still be changed; the limits of [A-D7](#a-d7--changing-achievements) come with step 3.
-3. Unlock and pay: the currency, the lock, the check, the preview, the player's own page.
+2. **Create and manage achievements** — done: cycles, hours, different activities.
+3. **Unlock and pay** — done: the currency and its name, the lock, the check, the preview, the limits of
+   [A-D7](#a-d7--changing-achievements), the player's own page. Every achievement is permanent until step 4.
 4. Prestige: "resets after prestige", its settings, times prestiged.
 5. Other players: leaderboard, player pages, secrets.
 6. First dinner voter, and achievements given by the admin.

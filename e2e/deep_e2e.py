@@ -207,7 +207,8 @@ def platform():
         "/api/admin/activities/{activityId}/queue/prioritize/{userId}", "/api/admin/users",
         "/api/admin/sessions/start", "/api/admin/sessions/end", "/api/sessions", "/api/sessions/current",
         "/api/sessions/{sessionId}", "/api/board", "/api/branding", "/api/admin/branding",
-        "/api/admin/branding/logo", "/api/images/{id}",
+        "/api/admin/branding/logo", "/api/images/{id}", "/api/achievements", "/api/admin/achievements",
+        "/api/admin/achievements/{id}", "/api/admin/achievements/preview", "/api/admin/achievements/{id}/preview",
     }
     check("OpenAPI lists every endpoint", expected <= paths, f"missing: {sorted(expected - paths)}")
     swagger = anonymous("GET", "/swagger")
@@ -553,14 +554,14 @@ def board_branding_dashboard(admin):
     check("anyone can read the branding", isinstance(original, dict) and "primaryColor" in original, original)
     try:
         changed = admin.call("PUT", "/api/admin/branding",
-                             {"name": f"Deep {RUN}", "primaryColor": "#F97316", "secondaryColor": "#0EA5E9"})
+                             {"name": f"Deep {RUN}", "primaryColor": "#F97316", "secondaryColor": "#0EA5E9", "currencyName": "burgers"})
         check("the admin changes the name and both colours (stored in lower case)",
               changed.status == 200 and changed.body["name"] == f"Deep {RUN}" and changed.body["primaryColor"] == "#f97316"
               and changed.body["secondaryColor"] == "#0ea5e9", detail(changed))
-        bad = admin.call("PUT", "/api/admin/branding", {"name": "x", "primaryColor": "orange", "secondaryColor": "#000000"})
+        bad = admin.call("PUT", "/api/admin/branding", {"name": "x", "primaryColor": "orange", "secondaryColor": "#000000", "currencyName": "x"})
         check("a colour that is not #rrggbb is refused", bad.status == 400, detail(bad))
         check("players cannot change the branding",
-              p1.call("PUT", "/api/admin/branding", {"name": "x", "primaryColor": "#000000", "secondaryColor": "#000000"}).status == 403)
+              p1.call("PUT", "/api/admin/branding", {"name": "x", "primaryColor": "#000000", "secondaryColor": "#000000", "currencyName": "x"}).status == 403)
 
         png = bytes([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) + b"\x00\x00\x00\x0dIHDR" + bytes(20)
         body, headers = multipart_file("logo.png", png)
@@ -615,7 +616,8 @@ def board_branding_dashboard(admin):
         else:
             admin.call("DELETE", "/api/admin/branding/logo")
         admin.call("PUT", "/api/admin/branding", {"name": original["name"], "primaryColor": original["primaryColor"],
-                                                  "secondaryColor": original["secondaryColor"]})
+                                                  "secondaryColor": original["secondaryColor"],
+                                                  "currencyName": original["currencyName"]})
     restored = anonymous("GET", "/api/branding").body
     check("the branding is restored to what it was", restored["name"] == original["name"]
           and restored["primaryColor"] == original["primaryColor"]
