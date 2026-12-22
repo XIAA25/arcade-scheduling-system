@@ -11,9 +11,9 @@ v2 behaviour, from `app/routes/auth.py`, `app/routes/admin.py` and `app/database
 | Feature | v2 detail |
 |---------|-----------|
 | Register / login / logout | Username + password. bcrypt hash. Persistent session token in a cookie |
-| Forgot password | The player requests a reset. The **admin approves or denies** it. Approval produces a reset link |
+| Forgot password | The player requests a reset. The **admin approves or denies** it. Approval produces a reset link. **Replaced by Au-D5** |
 | Ban / unban | Admin |
-| Delete user | Admin |
+| Delete user | Admin. **Dropped** (decided 2026-12-22): banning archives a player instead |
 | Discord user ID | Optional, set by the player, used for DMs. **Implemented** ([queue Q-D15](./queue.md#q-d15--its-your-turn-as-a-discord-message-decided-2026-12-22-implemented)) |
 
 ### Au-D2 — One opt-in to the meta-game at registration (DECIDED)
@@ -48,6 +48,19 @@ Details (endpoints, lifetimes) live in the backend:
 On startup, if `ADMIN_USERNAME` / `ADMIN_PASSWORD` are set and no user with that username exists,
 the orchestrator creates it with the `ADMIN` role. Nothing is overwritten if the user already
 exists.
+
+### Au-D5 — Passwords (DECIDED 2026-12-22, implemented)
+
+- **Changing it:** a player, with their current password and the new one typed twice (account menu).
+- **Forgotten:** the player asks the admin **in person**, which is what proves who they are. The admin creates a **reset
+  code** on the Players page and sends it privately. The player enters it under "Forgot your password?" with a new
+  password, and is logged in.
+- **A code, not a link:** a link needs the PC's address, and one made on `localhost` would not work on a phone.
+- The code works **once**, even when sent several times at once, for **one hour**. A newer code or a password change makes it stop working.
+- **Other devices stay logged in** after a change or a reset: logging them out was not worth the extra code.
+- **Not for admins** (decided 2026-12-22): an admin owns the PC, and their password is the one in `.env` (Au-D4). It
+  cannot be changed or reset in the app, so `.env` always says the right one. `.env` is only read when the account is
+  first created: editing it later does not change the password either.
 
 ## Proposed changes
 
