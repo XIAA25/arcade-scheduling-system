@@ -1,0 +1,86 @@
+# Tests the backend and the dashboard together, at the commits this repository pins: builds the whole stack with
+# Docker Compose (with generated secrets), then runs every end-to-end test against it. On each pull request, on
+# each merge to master, and by hand from the Actions tab.
+#
+# A stack pull request is green once its submodule pointers name the merged backend and dashboard commits: before
+# that, new end-to-end checks may run against the previous versions.
+name: Integration
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Whole stack, end to end
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Configuration for this run (random secrets, never stored)
+        run: |
+          {
+            echo "DB_PASSWORD=$(openssl rand -hex 16)"
+            echo "JWT_SECRET=$(openssl rand -base64 48 | tr -d '\n')"
+            echo "COOKIE_SECURE=false"
+            echo "DASHBOARD_PORT=80"
+            echo "ADMIN_USERNAME=admin"
+            echo "ADMIN_PASSWORD=$(openssl rand -hex 16)"
+          } > .env
+
+      - name: Start the stack
+        run: docker compose up --build -d
+
+      - name: Wait for the backend and the dashboard
+        run: |
+          for attempt in $(seq 1 90); do
+            if curl -fsS http://localhost:8080/api-docs > /dev/null && curl -fsS http://localhost/api/branding > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+
+      - name: HTTP functional and stress test
+        run: python3 -I e2e/queue_e2e.py
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ass-dashboard/package-lock.json
+
+      - name: Dashboard browser tests
+        working-directory: ass-dashboard
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run e2e
+
+      - name: Deep end-to-end test
+        run: python3 -I e2e/deep_e2e.py
+
+      - name: Backend log
+        if: failure()
+        run: docker compose logs --tail 300 orchestrator
+
+      - name: Browser screenshots and reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dashboard-e2e-output
+          path: ass-dashboard/e2e/out
+          if-no-files-found: ignore
