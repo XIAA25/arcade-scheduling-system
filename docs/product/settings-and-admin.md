@@ -71,9 +71,9 @@ variable in docker compose).
 | `GACHA_MINUTES_PER_PULL` | Pull earning rate | Admin setting (the earning model changes; see gacha) |
 | `GACHA_RARITY_WEIGHTS` | Rarity drop weights | Admin setting |
 | Scrap values / pull cost / non-scrappable rarities | Economy | Admin setting |
-| `PRESENCE_ACTIVE_WINDOW_SECONDS` | "Active" window | Admin setting |
-| `DINNER_VOTING_WINDOW_SECONDS`, `DINNER_ORDERING_WINDOW_SECONDS` | Dinner deadlines | Admin setting |
-| `DINNER_OPTIONS`, `DINNER_RANK_FIELDS` | Restaurants | Admin setting |
+| `PRESENCE_ACTIVE_WINDOW_SECONDS` | "Active" window | **Fixed** at 30 minutes; only used for the dinner message ([Di-D3](./dinner.md)) |
+| `DINNER_VOTING_WINDOW_SECONDS`, `DINNER_ORDERING_WINDOW_SECONDS` | Dinner deadlines | **Implemented:** admin settings ([Di-D4](./dinner.md)) |
+| `DINNER_OPTIONS`, `DINNER_RANK_FIELDS` | Restaurants | **Implemented:** managed by the admin on the Dinner page ([Di-D4](./dinner.md)) |
 | `APP_TIMEZONE` | Display timezone | Deployment setting (env) |
 | `BASE_URL` / QR URL | Public URL for QR code | Deployment setting (env) |
 | `DISCORD_BOT_TOKEN` | Discord bot secret | **Implemented:** Deployment setting (env). **Never** stored in DB settings or committed |

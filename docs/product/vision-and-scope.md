@@ -66,7 +66,7 @@ statements remain valid unless listed below**. Check done on 2026-12-21:
 | Scrapping | Scrap duplicates for shards, buy pulls | **Kept**. Economy values become admin settings | — | DECIDED |
 | Idle game (Crystal Mine) | Mini-game that earned pulls | **Removed** | Very popular, but it pulled people into their phones instead of socialising | DECIDED |
 | Achievements | None | **Permanent** and **repeatable (per run)** achievements, plus **prestige** | Replaces the idle game. Pushes players to try other games, which spreads the queues | DECIDED (details OPEN) |
-| Dinner poll | Voting + ordering | Same. Improvements come later | — | DECIDED |
+| Dinner poll | Voting + ordering | Same flow, with its weak spots fixed ([Di-D2](./dinner.md)) | — | DECIDED, implemented |
 | Registration | Username + password | Same, plus **one opt-in to the meta-game** (gacha and achievements together) at registration | Not everyone wants the meta-game | DECIDED |
 | Admin identity | Username `admin` (case-insensitive) | Role-based admin | Needed for other installations | PROPOSED |
 | Settings | Python constants in `config.py` | Admin-managed settings stored in the database, including UI customisation | G4 | DECIDED (list OPEN) |
