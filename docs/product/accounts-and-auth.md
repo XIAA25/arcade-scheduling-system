@@ -51,15 +51,16 @@ exists.
 
 ### Au-D5 — Passwords (DECIDED 2026-12-22, implemented)
 
-- **Changing it:** anyone logged in, with their current password and the new one typed twice (account menu).
+- **Changing it:** a player, with their current password and the new one typed twice (account menu).
 - **Forgotten:** the player asks the admin **in person**, which is what proves who they are. The admin creates a **reset
   code** on the Players page and sends it privately. The player enters it under "Forgot your password?" with a new
   password, and is logged in.
 - **A code, not a link:** a link needs the PC's address, and one made on `localhost` would not work on a phone.
-- The code works **once**, for **one hour**. A newer code or a password change makes it stop working.
+- The code works **once**, even when sent several times at once, for **one hour**. A newer code or a password change makes it stop working.
 - **Other devices stay logged in** after a change or a reset: logging them out was not worth the extra code.
-- **The admin's own password** is in `.env` (Au-D4), so there is no way to recover it in the app. It is only read when
-  the account is first created: an admin who changes their password in the app must keep the new one themselves.
+- **Not for admins** (decided 2026-12-22): an admin owns the PC, and their password is the one in `.env` (Au-D4). It
+  cannot be changed or reset in the app, so `.env` always says the right one. `.env` is only read when the account is
+  first created: editing it later does not change the password either.
 
 ## Proposed changes
 
