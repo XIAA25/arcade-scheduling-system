@@ -68,12 +68,20 @@ reordering would fight the algorithm.
 - **Visibility:** logged-in players see only the activities that are on: id, name and capacity.
   Everything else (activities that are off, minimum cycle time, creating and editing) is admin-only.
 - The current number of players (the *m* of "m/n") arrives with the joining step.
-- Until per-player ordering exists (Q-D6), lists are sorted alphabetically.
+- The board shows them in each player's own order (Q-D6), sorted by name by default. Other lists are sorted by name.
 
-### Q-D6 — Each player chooses the order of activities (DECIDED 2026-12-21, later)
+### Q-D6 — Each player chooses the order of activities (DECIDED 2026-12-21, implemented)
 
-The order activities are listed in is a **per-player preference**, in each player's settings. It is not
-an admin setting. It will be built in a later step.
+The order activities are listed in is a **per-player preference**, not an admin setting. Decided 2026-12-22:
+
+- **Saved with the account**, so it follows the player to every device.
+- **Changed on the board**, next to what it changes ("Change the order"), not in a settings page as first pitched.
+- **Default: sorted by name.** An activity without a place (a new one) comes last, sorted by name. One switched off and
+  on again keeps its place, unless the player saved a new order meanwhile.
+- **Display only.** When two seats free up at the same moment for a player waiting on both, they are offered the first
+  activity by name, the same for everyone. A player's order never changes that.
+- `PUT /api/activities/order` replaces the whole order (an empty list goes back to sorted by name), also while the
+  queues are paused or no event runs. The board comes back in the player's order.
 
 ### Q-D7 — Queue with turn offers, seats and cycles (DECIDED 2026-12-21, implemented)
 
@@ -110,7 +118,7 @@ count, that is first-in, first-out, as in v2.
 - **The board:** the dashboard reads everything at once from `GET /api/board`: every activity that is on with its
   queue (including each player's cycles, forgiven cycles, catch-ups and priority), the pause, the running session
   and the server's time. Its cost does not grow with the number of activities or players, so it can be polled.
-- **Live updates** (push to phones) are a later step. Until then, the dashboard polls the board.
+- **Live updates:** the dashboard polls the board. A push channel was considered and left out (decided 2026-12-22, AR5).
 
 ### Q-D8 — Switching an activity off (DECIDED 2026-12-21, implemented)
 
@@ -264,7 +272,7 @@ kick covers abuse.
 The dashboard's home screen is the board. Its look and rules are `ass-dashboard/DESIGN.md` (approved from
 mockups); the product decisions are:
 
-- **One card per activity that is on**, sorted by name (each player choosing their own order is Q-D6, later),
+- **One card per activity that is on**, in the player's own order (Q-D6),
   always with the same structure: the activity and its seats (dots), who plays with the time played (and who holds
   an offer, with its countdown), the **next three** in line, one button. The card does not grow as people join:
   the full queue opens in a sheet.
