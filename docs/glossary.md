@@ -74,7 +74,7 @@ new word, add it here first.
 | **Permanent achievement** | Counts the all-time total. Unlocked once, kept forever. |
 | **Repeatable achievement** | "Resets after prestige": counts since the last prestige, unlockable once per **run**. |
 | **Secret achievement** | A permanent achievement whose details only those who have it can see. |
-| **Run** | The period between two prestiges. Unrelated to sessions: a run spans as many sessions as it takes. |
+| **Run** | The period between two prestiges. Unrelated to sessions: a run spans as many sessions as it takes. The first one starts with the player's first play. |
 | **Prestige** | An optional action, available after unlocking a configured number of repeatable achievements. It grants currency, then resets repeatable achievements and starts a new run. A permanent bonus comes with the gacha. |
 
 ## Dinner

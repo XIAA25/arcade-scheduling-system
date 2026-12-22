@@ -90,7 +90,7 @@ also **gift pulls and shards** to a player. These are assumed to stay.
 ## New in this version (DECIDED in principle, list OPEN)
 
 - Currency display name ("home-arcade-dollars")
-- Achievement definitions, prestige threshold, bonus and stack limit
+- Achievement definitions, prestige threshold and reward: **implemented** ([achievements A-D4](./achievements.md#a-d4--prestige)). The prestige bonus and its limit come with the gacha
 - UI customisation: **implemented** for name, two colours and logo (S-D3), and each player's theme (S-D4)
 - Gacha base set upload and character management
 - **Per-player** preference: the order activities are listed in: **implemented** ([queue Q-D6](./queue.md#q-d6--each-player-chooses-the-order-of-activities-decided-2026-12-21-implemented))
