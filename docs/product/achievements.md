@@ -58,10 +58,10 @@ is invisible on a reward of 5.
 
 ### A-D4 — Prestige
 
-- Possible after a number of repeatable unlocks in the current run: an admin setting, **8** by default. Optional, never
-  automatic.
-- It pays a currency reward (an admin setting) and starts a new run. Permanent achievements, currency and the
-  collection stay. Progress carries over between sessions.
+- Possible after a number of repeatable unlocks in the current run: an admin setting, **8** by default (1 to 1000).
+  Optional, never automatic, and it asks first: it can't be undone.
+- It pays a currency reward (an admin setting, **500** by default, 1 to 1,000,000) and starts a new run.
+  Permanent achievements, currency and the collection stay. Progress carries over between sessions.
 - **Aim:** a casual player with some variety gets there about once per session, twice at most. With levels 1 / 3 / 10,
   the fewest cycles needed are:
 
@@ -77,6 +77,10 @@ is invisible on a reward of 5.
   threshold.
 - **The permanent bonus comes with the gacha.** The idea: +1% currency when scrapping, per prestige, up to 200
   prestiges. Until then only the number of prestiges is stored.
+- **Prestiging first unlocks and pays what the run still had coming,** so a cycle that ended a moment earlier isn't lost.
+- **A player's first run starts with their first play ever.** A repeatable achievement therefore counts all past plays of
+  a player who never prestiged, and may let them prestige at once.
+- Lowering or raising the number applies at once, also to runs that already started.
 
 ### A-D5 — Leaderboard
 
@@ -147,8 +151,8 @@ at startup. A check that fails loses nothing: the next one finds the same plays.
 1. **Meta-game switch** — done.
 2. **Create and manage achievements** — done: cycles, hours, different activities.
 3. **Unlock and pay** — done: the currency and its name, the lock, the check, the preview, the limits of
-   [A-D7](#a-d7--changing-achievements), the player's own page. Every achievement is permanent until step 4.
-4. Prestige: "resets after prestige", its settings, times prestiged.
+   [A-D7](#a-d7--changing-achievements), the player's own page.
+4. **Prestige** — done: "resets after prestige", its settings, times prestiged.
 5. Other players: leaderboard, player pages, secrets.
 6. First dinner voter, and achievements given by the admin.
 7. Announcing an unlock on screen.
