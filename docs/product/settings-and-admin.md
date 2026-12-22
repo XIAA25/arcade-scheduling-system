@@ -36,6 +36,26 @@ screen follows it, including the login screen.
 Light, dark, or **the same as their device** (the default), from the theme menu in the header. Kept on their
 device only (`localStorage`); the backend never knows it. The brand colours are the same in both themes.
 
+### S-D5 — Queue settings are admin settings (DECIDED 2026-12-22, implemented)
+
+The admin changes four queue values on the dashboard's **Settings** page. They are stored in the database (one
+row, table `queue_settings`), which is their only source: the former configuration properties are gone.
+
+| Setting | Default | Allowed | Used by |
+|---------|---------|---------|---------|
+| Time to accept a turn | 120 s | 30–600 s | [Q-D7](./queue.md#q-d7--queue-with-turn-offers-seats-and-cycles-decided-2026-12-21-implemented) |
+| Time to accept while playing elsewhere | 30 s | 10–300 s, never longer than the time to accept a turn | [Q-D9](./queue.md#q-d9--switching-activity-while-playing-decided-2026-12-21-implemented) |
+| Courtesy cooldown | 10 s | 0–300 s (0 switches it off) | [Q-D11](./queue.md#q-d11--courtesy-cooldown-decided-2026-12-21-implemented) |
+| Maximum catch-up (K) | 1 cycle | 0–10 (0: nobody catches up) | [Q-D13](./queue.md) |
+
+- **A change applies from the next turn offer, cooldown or join.** An offer already made keeps its deadline and a
+  running cooldown keeps its end: players never see a deadline they are watching move.
+- A change takes the queue lock, so it lands between two queue actions, never during one. It is allowed while
+  paused and without a running event: it changes no queue state.
+- The board sends the settings to every player, so the "your turn" countdown and the fair-queue explanation use
+  the real values.
+- Endpoints (admin only): `GET` and `PUT /api/admin/settings/queue`.
+
 ## Inventory of v2 settings (all hard-coded in v2)
 
 Source: v2 `app/config.py` and `app/gacha_config.py`. Each item needs a decision: **runtime admin
@@ -45,9 +65,9 @@ variable in docker compose).
 | v2 constant | Meaning | Proposed home |
 |-------------|---------|---------------|
 | `GAME_NAMES` | Activity list | **Implemented:** admin-managed activities (name, capacity, minimum cycle time, on/off). See [queue Q-D5](./queue.md#q-d5--activities-are-configured-by-the-admin-decided-2026-12-21-implemented) |
-| `TURN_TIMEOUT_SECONDS` | Time to accept a turn | Admin setting. Implemented as configuration (`ass.queue.turn-offer-timeout`, 120 s) until settings exist |
-| `CROSS_GAME_TURN_TIMEOUT_SECONDS` (v3 only) | Time to accept an offer while playing elsewhere | Admin setting. Implemented as configuration (`ass.queue.cross-activity-turn-offer-timeout`, 30 s) until settings exist |
-| `COURTESY_COOLDOWN_SECONDS` | Rejoin cooldown | Admin setting. Implemented as configuration (`ass.queue.courtesy-cooldown`, 10 s) until settings exist |
+| `TURN_TIMEOUT_SECONDS` | Time to accept a turn | **Implemented:** admin setting (S-D5) |
+| `CROSS_GAME_TURN_TIMEOUT_SECONDS` (v3 only) | Time to accept an offer while playing elsewhere | **Implemented:** admin setting (S-D5) |
+| `COURTESY_COOLDOWN_SECONDS` | Rejoin cooldown | **Implemented:** admin setting (S-D5) |
 | `GACHA_MINUTES_PER_PULL` | Pull earning rate | Admin setting (the earning model changes; see gacha) |
 | `GACHA_RARITY_WEIGHTS` | Rarity drop weights | Admin setting |
 | Scrap values / pull cost / non-scrappable rarities | Economy | Admin setting |
@@ -77,5 +97,5 @@ also **gift pulls and shards** to a player. These are assumed to stay.
 ## Open questions
 
 - ~~Which UI elements are customisable?~~ Name, two colours and logo (S-D3); the theme per player (S-D4).
-- Do settings changes apply immediately to running queues (for example, a capacity change while
-  players are playing)?
+- ~~Do settings changes apply immediately to running queues?~~ Queue settings apply from the next offer,
+  cooldown or join (S-D5). A capacity change while players are playing waits for seats to free up (queue Q-D5).
