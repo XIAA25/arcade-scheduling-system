@@ -37,6 +37,10 @@ fixed list in code; a new kind needs code.
 | Times prestiged | — | Always permanent |
 | Given by the admin | — | No statistic: the admin awards it by hand |
 
+In code, what the admin writes is an **achievement rule** (`AchievementRule`): one rule makes one achievement per level,
+and per activity with "any activity". Limits: a name of 1 to 80 characters, 1 to 20 levels that each reach a different
+number, and thresholds and rewards from 1 to 1,000,000. A rule may be about an activity that is off.
+
 Dropped: anything about the length or average time of a single play.
 
 ### A-D2 — "Resets after prestige"
@@ -132,7 +136,8 @@ at startup. A check that fails loses nothing: the next one finds the same plays.
 ## Steps
 
 1. **Meta-game switch** — done.
-2. Create and manage achievements: cycles, hours, different activities. Nothing unlocks yet.
+2. **Create and manage achievements** — done: cycles, hours, different activities. Nothing unlocks yet, so everything can
+   still be changed; the limits of [A-D7](#a-d7--changing-achievements) come with step 3.
 3. Unlock and pay: the currency, the lock, the check, the preview, the player's own page.
 4. Prestige: "resets after prestige", its settings, times prestiged.
 5. Other players: leaderboard, player pages, secrets.
