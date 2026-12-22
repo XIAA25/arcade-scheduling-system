@@ -98,6 +98,8 @@ name, sentence, activity, date, reward); hiding them in the browser is not enoug
 - **Once someone has it,** the admin can still change the name, whether it is secret, on/off, add levels, and change
   rewards (for future unlocks only). The statistic, the activity, "resets after prestige" and the levels someone has
   are fixed. For a wrong rule: switch it off and make a new one.
+- **Switching one on** unlocks and pays it at once for everyone who already reached it, without asking first. Nobody is
+  paid again for what they already have.
 - **An achievement that is off** can't be unlocked. Whoever has it keeps it, and it still counts. Never deleted.
 - **An activity that is off:** its past plays still count, but it is no longer listed as something to do. Otherwise the
   play that ends when the admin switches the activity off could never count.
