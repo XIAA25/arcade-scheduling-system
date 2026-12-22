@@ -66,6 +66,7 @@ new word, add it here first.
 | Term | Definition |
 |------|-----------|
 | **Achievement** | One level of an achievement rule, on one activity: the unit everything counts in. "Cycles on any activity reach 1 / 3 / 10" with six activities is 18 achievements. |
+| **Achievement rule** | What the admin writes: a statistic, where it counts, and one or more levels. It makes one achievement per level (and per activity, with "any activity"). On screen simply "achievement". Code: `AchievementRule` / `achievement_rule`. |
 | **Statistic** | What an achievement counts: cycles, total hours, different activities played… A fixed list in code. |
 | **Level** | A number the statistic must reach, with its reward. |
 | **Any activity** | Each activity separately. **All activities together** is one total over all of them. |
