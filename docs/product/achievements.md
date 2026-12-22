@@ -128,6 +128,10 @@ at startup. A check that fails loses nothing: the next one finds the same plays.
 
 - **Achievements page:** every achievement in one open list, each with its progress, sortable. Nothing is hidden behind
   a tap.
+- **"Any activity" shows one line per activity,** with the progress to the next level ("maimai: 2 of 3 cycles"), not one
+  line per level.
+- **The admin's page** is reached from a "Manage" button on the achievements page and from the account menu, not from the
+  header: there is no room for both links.
 - **An unlock is announced clearly on screen,** naming the achievements unlocked. No Discord message.
 - **Without the meta-game:** no menu link; the page's address shows one line and a way to switch it on. Not on the
   leaderboard, and the server refuses the rest
