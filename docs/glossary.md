@@ -70,6 +70,15 @@ new word, add it here first.
 | **Run** | The period between two prestiges. Unrelated to sessions: a run spans as many sessions as it takes. |
 | **Prestige** | An optional action, available after unlocking a configured number of repeatable achievements. It grants currency and a permanent bonus (stackable up to a limit), then resets repeatable achievements and starts a new run. |
 
+## Dinner
+
+| Term | Definition |
+|------|-----------|
+| **Dinner poll** | One dinner: a voting phase, then an ordering phase. At most one runs at a time. |
+| **Restaurant** | Somewhere to order from, managed by the admin. Switched off, never deleted. |
+| **Shortlist** | The (at most) two restaurants with the most points when voting ends. People order from these. |
+| **Seen** | Having had the page open while logged in. Kept per user as the last time, to about a minute. "Seen in the last 30 minutes" is how the dinner poll knows who is around (v2: "active", "presence"). |
+
 ## Architecture
 
 | Term | Definition |
