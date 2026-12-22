@@ -92,7 +92,7 @@ also **gift pulls and shards** to a player. These are assumed to stay.
 - Achievement definitions, prestige threshold, bonus and stack limit
 - UI customisation: **implemented** for name, two colours and logo (S-D3), and each player's theme (S-D4)
 - Gacha base set upload and character management
-- **Per-player** preference: the order activities are listed in ([queue Q-D6](./queue.md#q-d6--each-player-chooses-the-order-of-activities-decided-2026-12-21-later))
+- **Per-player** preference: the order activities are listed in: **implemented** ([queue Q-D6](./queue.md#q-d6--each-player-chooses-the-order-of-activities-decided-2026-12-21-implemented))
 
 ## Open questions
 
