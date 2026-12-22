@@ -6,6 +6,11 @@
 #   docker compose -p ass-e2e -f docker-compose.yml -f e2e/compose.e2e.yml down -v     (removes it, data included)
 services:
   orchestrator:
+    # Discord is "configured", so the screens show it, but with a token and an address that lead nowhere: a test never
+    # messages a real person, whatever .env holds.
+    environment:
+      DISCORD_BOT_TOKEN: test-stack
+      DISCORD_API_URL: http://discord.invalid
     ports: !override
       - "18080:8080"
   dashboard:

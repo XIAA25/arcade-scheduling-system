@@ -307,11 +307,26 @@ mockups); the product decisions are:
   first only when someone is on the activity. While the queues are paused only adding is possible (Q-D10).
 - **Polling**: every 2 seconds, also in a background tab, and right after every action.
 
+### Q-D15 — "It's your turn" as a Discord message (DECIDED 2026-12-22, implemented)
+
+A player who left their Discord user ID gets a direct message from the arcade's bot when they are offered a turn, which
+also reaches a locked phone: *"It's your turn on maimai! You have 2 minutes to accept."*, with their real time to accept.
+
+- **Set up as in v3**: one deployment setting (`DISCORD_BOT_TOKEN`), and each player pastes their own Discord user ID.
+  Without a token no messages are sent and players do not see the option.
+- **In the account menu** ("Discord messages"). Only the player can read their ID, not even the admin.
+- **Not sent** when a player's own join gets them the turn at once: they are looking at the page. A player the admin
+  adds does get it.
+- **Never in the way of the queue**: sent in the background after the turn is saved. A failed message is logged and not
+  retried.
+- **No confirmation message** when a player saves their ID (decided): a mistyped ID goes unnoticed until the first turn.
+- The bot can only message players it shares a server with, who allow messages from that server's members.
+
 ## Carried over from v2 (CONFIRMED 2026-12-21)
 
 Source: v2 `docs/queue-system.md` and `app/services/queue_service.py`. All confirmed to stay. Turn offer,
 skip, skip counter, one active activity per player and the re-check on finish are implemented (Q-D7).
-Courtesy cooldown (Q-D11) and global pause (Q-D10) are implemented too. Discord notifications come later.
+Courtesy cooldown (Q-D11) and global pause (Q-D10) are implemented too. The Discord message is implemented (Q-D15).
 
 | Behaviour | v2 detail |
 |-----------|-----------|
@@ -322,7 +337,7 @@ Courtesy cooldown (Q-D11) and global pause (Q-D10) are implemented too. Discord 
 | Re-check on finish | When a player finishes, other queues re-check whether that player can now be offered a turn |
 | Courtesy cooldown | After finishing with an empty queue, a short cooldown before the same player can rejoin (v2: 10 s) |
 | Global pause | Admin pauses all queues: no advancement, timeouts frozen, play timers adjusted on resume |
-| Turn notification | Full-screen overlay. Optional Discord DM |
+| Turn notification | Full-screen overlay. Optional Discord DM (Q-D15) |
 
 ## Open questions
 

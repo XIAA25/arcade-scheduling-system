@@ -45,6 +45,7 @@ docker compose up --build
   screen.
 - API and Swagger UI: http://localhost:8080/swagger
 - The first admin is created from `ADMIN_USERNAME` / `ADMIN_PASSWORD` in `.env`.
+- Optional: with a `DISCORD_BOT_TOKEN` in `.env`, players can get "it's your turn" as a Discord message.
 - Data lives in the `pgdata` Docker volume. `docker compose down -v` deletes it.
 
 ## End-to-end test
