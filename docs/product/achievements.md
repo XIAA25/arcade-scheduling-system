@@ -151,6 +151,8 @@ at startup. A check that fails loses nothing: the next one finds the same plays.
 - **The admin's page** is reached from a "Manage" button on the achievements page and from the account menu, not from the
   header: there is no room for both links.
 - **An unlock is announced clearly on screen,** naming the achievements unlocked. No Discord message.
+  A notice at the top of every page, with what they paid, that stays until the player closes it. Not a pop-up: that could
+  cover "It's your turn" (DECIDED 2026-12-23).
 - **Without the meta-game:** no menu link; the page's address shows one line and a way to switch it on. Not on the
   leaderboard, and the server refuses the rest
   ([Au-D7](./accounts-and-auth.md#au-d7--switching-the-meta-game-on-or-off-decided-2026-12-22-implemented)).
