@@ -53,6 +53,8 @@ new word, add it here first.
 | **Pool** | All items that exist on the installation. |
 | **Rarity** | A tier of the gacha, set by the admin: a name, a colour with an effect, a pull chance, a maximum creation chance and what a duplicate pays. An installation starts with eleven, from common to transcendental. |
 | **Pull** | One gacha draw: roll a rarity, then an existing item or a **creation**. |
+| **Free pull** | A pull the player doesn't pay for, given by the admin. Used before the currency. Code: `freePulls` / table `gacha_free_pull`. |
+| **Gift** | What the admin gives one player: currency, free pulls or creations. The player gets a notice. Code: `Gift` / table `gacha_gift`. |
 | **Creation** | The right to create one item of a rarity, from a pull or given by the admin. Called "extend" before 2026-12-23. |
 | **Bank** | A player's waiting creations. |
 | **Author** | Who created an item from a creation. An item added by the admin has none. |
