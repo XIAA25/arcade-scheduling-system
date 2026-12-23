@@ -62,7 +62,7 @@ new word, add it here first.
 | **Collection** | The items a player owns. Each at most once. |
 | **Duplicate** | A pulled item the player already has. Sold at once for coins; there is no other scrapping. |
 | **Coins per cycle** | What a counted cycle pays: the activity's own amount, or the default. Code: `coinsPerCycle`. |
-| **Currency** | The spendable resource. Its display name is configurable ("home-arcade-dollars"). One currency for cycles, rewards, prestige, duplicates and pulls. Its balance is the sum of its transactions. |
+| **Currency** | The spendable resource. Its display name is configurable ("home-arcade-dollars"). One currency for cycles, rewards, prestige, duplicates and pulls. Its balance is the sum of its transactions, with two decimals that only the prestige bonus uses. |
 
 ## Achievements
 
@@ -78,7 +78,7 @@ new word, add it here first.
 | **Repeatable achievement** | "Resets after prestige": counts since the last prestige, unlockable once per **run**. |
 | **Secret achievement** | A permanent achievement whose details only those who have it can see. |
 | **Run** | The period between two prestiges. Unrelated to sessions: a run spans as many sessions as it takes. The first one starts with the player's first play. |
-| **Prestige** | An optional action, available after unlocking a configured number of repeatable achievements. It grants currency, then resets repeatable achievements and starts a new run. A permanent bonus comes with the gacha. |
+| **Prestige** | An optional action, available after unlocking a configured number of repeatable achievements. It grants currency, then resets repeatable achievements and starts a new run. Every prestige also makes duplicates pay more. |
 
 ## Dinner
 
