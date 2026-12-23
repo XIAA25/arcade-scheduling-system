@@ -215,6 +215,7 @@ def platform():
         "/api/achievements/unseen", "/api/achievements/seen", "/api/admin/users/{userId}/coins",
         "/api/admin/users/{userId}/free-pulls", "/api/admin/users/{userId}/creations",
         "/api/gacha/gifts/unseen", "/api/gacha/gifts/seen",
+        "/api/achievements/prestige-leaderboard", "/api/gacha/leaderboard", "/api/gacha/players/{userId}",
         "/api/admin/gacha/rarities", "/api/admin/gacha/rarities/{rarityId}/items", "/api/admin/gacha/items",
         "/api/admin/gacha/items/{id}", "/api/admin/gacha/items/{id}/image",
     }
