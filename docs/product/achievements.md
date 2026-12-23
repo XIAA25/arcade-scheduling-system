@@ -82,15 +82,22 @@ is invisible on a reward of 5.
   a player who never prestiged, and may let them prestige at once.
 - Lowering or raising the number applies at once, also to runs that already started.
 
-### A-D5 — Leaderboard
+### A-D5 — Leaderboards (changed 2026-12-23)
 
-Each player's number of permanent achievements and of prestiges, sorted by permanent achievements, then prestiges.
-Choosing a player shows what they unlocked. Not on it: banned players, players without the meta-game, and players who
-have neither an achievement nor a prestige. Players with the same numbers share a rank, in the order of their names.
+Three of them, each with its own number: **permanent achievements**, **prestiges** and **items** of the gacha. Before, one
+leaderboard sorted by achievements and then prestiges.
 
-- **Where:** the achievements page has two tabs, "Mine" and "Leaderboard".
-- **A player's page** (a sheet over the leaderboard) shows what they have now: permanent achievements, and the repeatable
-  ones of their current run. It shows no totals or progress: those are the player's own, and could hint at a secret level.
+- **Equal numbers: whoever got there first is higher.** That is the moment they got the last one that counts. Only players
+  who got there at exactly the same moment share a rank, for example when a new achievement unlocks for several at once.
+- **Only permanent achievements count.** The others start over after a prestige, so counting them would punish prestiging.
+- **Not on them:** banned players, players without the meta-game, and players who have none of what it counts.
+- **When the admin deletes an item,** whoever had it drops by one, and got there with the latest item they still have.
+- **Where:** the achievements page has two tabs, "Mine" and "Leaderboard"; the second has a choice of three.
+- Choosing a player, on any of them, shows their achievements and their items
+  ([G-D9](./gacha.md#g-d9--what-players-see)).
+- **A player's page** (a sheet over the leaderboard) shows, of achievements, what they have now: permanent ones, and the
+  repeatable ones of their current run. It shows no totals or progress: those are the player's own, and could hint at a
+  secret level.
 
 ### A-D6 — Secret achievements
 
