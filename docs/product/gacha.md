@@ -18,8 +18,8 @@ When friends add their own, they own the game.
 | 2 | Items: the module and the admin's "Manage items" page, configurable rarities, and what an activity pays on the board | Implemented |
 | 2b | Item images are shrunk by the server (G-D6) | Implemented |
 | 3 | Pulling: pulls, the collection, the bank and the settings | Implemented |
-| 4 | Creating items from the bank | Next |
-| 5 | Gifts: free pulls and creations | |
+| 4 | Creating items from the bank | Implemented |
+| 5 | Gifts: free pulls and creations | Next |
 | 6 | Other players' collections, and the prestige bonus | |
 
 ## Decisions
@@ -100,6 +100,9 @@ spread by the square root of the pull chance.
 - **With 10 or more waiting (a setting), the player can't pull** until they are below it. One big pull or a gift may go
   past the limit: 9 waiting, then a pull of 1,000 that gives 12 more, makes 21.
 - The new item goes live at once, **without approval**, and its creator owns it at once.
+- **While typing a name, the player is told whether it exists** (2026-12-23), but nothing else about that item. This can
+  give away that an item exists. Accepted: it is the only way to prevent doubles, and this is a system for friends.
+- **Nobody is told about a new item** (2026-12-23). Players only see the number of items grow.
 
 ### G-D5 — No doubles
 
