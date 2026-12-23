@@ -213,6 +213,8 @@ def platform():
         "/api/achievements/leaderboard", "/api/achievements/players/{userId}",
         "/api/admin/achievements/{id}/candidates", "/api/admin/achievements/{id}/give",
         "/api/achievements/unseen", "/api/achievements/seen", "/api/admin/users/{userId}/coins",
+        "/api/admin/gacha/rarities", "/api/admin/gacha/rarities/{rarityId}/items", "/api/admin/gacha/items",
+        "/api/admin/gacha/items/{id}", "/api/admin/gacha/items/{id}/image",
     }
     check("OpenAPI lists every endpoint", expected <= paths, f"missing: {sorted(expected - paths)}")
     swagger = anonymous("GET", "/swagger")
