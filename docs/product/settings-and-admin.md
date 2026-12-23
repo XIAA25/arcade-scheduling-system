@@ -71,7 +71,7 @@ variable in docker compose).
 | `CROSS_GAME_TURN_TIMEOUT_SECONDS` (v3 only) | Time to accept an offer while playing elsewhere | **Implemented:** admin setting (S-D5) |
 | `COURTESY_COOLDOWN_SECONDS` | Rejoin cooldown | **Implemented:** admin setting (S-D5) |
 | `GACHA_MINUTES_PER_PULL` | Pull earning rate | Replaced by coins per cycle and the price of a pull ([gacha G-D7](./gacha.md#g-d7--coins-implemented)) |
-| `GACHA_RARITY_WEIGHTS` | Rarity drop weights | Admin setting |
+| `GACHA_RARITY_WEIGHTS` | Rarity drop weights | Implemented, with the rarities themselves ([gacha G-D3](./gacha.md#g-d3--rarities-and-the-creation-chance)) |
 | Scrap values / pull cost / non-scrappable rarities | Economy | Admin setting |
 | `PRESENCE_ACTIVE_WINDOW_SECONDS` | "Active" window | **Fixed** at 30 minutes; only used for the dinner message ([Di-D3](./dinner.md)) |
 | `DINNER_VOTING_WINDOW_SECONDS`, `DINNER_ORDERING_WINDOW_SECONDS` | Dinner deadlines | **Implemented:** admin settings ([Di-D4](./dinner.md)) |
@@ -93,7 +93,7 @@ also **gift pulls and shards** to a player. These are assumed to stay.
 - Currency display name ("home-arcade-dollars")
 - Achievement definitions, prestige threshold and reward: **implemented** ([achievements A-D4](./achievements.md#a-d4--prestige)). The prestige bonus and its limit come with the gacha
 - UI customisation: **implemented** for name, two colours and logo (S-D3), and each player's theme (S-D4)
-- Gacha items, chances and prices ([gacha](./gacha.md))
+- Gacha items and rarities: **implemented** ([gacha](./gacha.md)). The price of a pull and the limit on waiting creations come with pulling
 - **Per-player** preference: the order activities are listed in: **implemented** ([queue Q-D6](./queue.md#q-d6--each-player-chooses-the-order-of-activities-decided-2026-12-21-implemented))
 
 ## Open questions
