@@ -31,6 +31,9 @@ Rules:
 - **Nobody voted:** the poll closes without ordering.
 - **"I don't want food"** while voting takes the vote back. While ordering it takes the order back; the vote already
   counted.
+- **The first voter of a poll is remembered** (`dinner_poll.first_voter_id`), saved together with that vote. Changing the vote
+  or answering "I don't want food" afterwards does not change who was first. The
+  [achievements](./achievements.md#a-d1--the-admin-writes-achievements-as-a-sentence) count it. Not shown on the dinner page.
 - **Hidden:** the admin can hide the poll. Players then do not see it, nobody can answer, and no message is sent when
   ordering opens. Its deadlines keep running.
 - **The restaurants of a poll are fixed when it starts.** Switching one off or adding one applies to the next poll.
