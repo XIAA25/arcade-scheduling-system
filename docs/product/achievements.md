@@ -86,13 +86,22 @@ is invisible on a reward of 5.
 
 Each player's number of permanent achievements and of prestiges, sorted by permanent achievements, then prestiges.
 Choosing a player shows what they unlocked. Not on it: banned players, players without the meta-game, and players who
-have neither an achievement nor a prestige.
+have neither an achievement nor a prestige. Players with the same numbers share a rank, in the order of their names.
+
+- **Where:** the achievements page has two tabs, "Mine" and "Leaderboard".
+- **A player's page** (a sheet over the leaderboard) shows what they have now: permanent achievements, and the repeatable
+  ones of their current run. It shows no totals or progress: those are the player's own, and could hint at a secret level.
 
 ### A-D6 — Secret achievements
 
 Permanent ones only. On someone else's page, a player who does not have it sees "Secret achievement". On their own page
 they see how many secret ones are left. Whoever has it sees everything. **The server leaves the details out** (id,
 name, sentence, activity, date, reward); hiding them in the browser is not enough.
+
+- **Secret goes per achievement, so per level.** Whoever has level 1 of a secret rule sees its name and level 1, and only
+  that there are more secrets left, not that this rule has a level 2.
+- **They count on the leaderboard** like any permanent achievement.
+- **One that is off is not "left to find"**: it can't be unlocked.
 
 ### A-D7 — Changing achievements
 
@@ -153,6 +162,6 @@ at startup. A check that fails loses nothing: the next one finds the same plays.
 3. **Unlock and pay** — done: the currency and its name, the lock, the check, the preview, the limits of
    [A-D7](#a-d7--changing-achievements), the player's own page.
 4. **Prestige** — done: "resets after prestige", its settings, times prestiged.
-5. Other players: leaderboard, player pages, secrets.
+5. **Other players** — done: leaderboard, player pages, secrets.
 6. First dinner voter, and achievements given by the admin.
 7. Announcing an unlock on screen.
