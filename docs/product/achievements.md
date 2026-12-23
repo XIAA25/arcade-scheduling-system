@@ -151,8 +151,7 @@ at startup. A check that fails loses nothing: the next one finds the same plays.
 - **The admin's page** is reached from a "Manage" button on the achievements page and from the account menu, not from the
   header: there is no room for both links.
 - **An unlock is announced clearly on screen,** naming the achievements unlocked. No Discord message.
-  A notice at the top of every page, with what they paid, that stays until the player closes it. Not a pop-up: that could
-  cover "It's your turn" (DECIDED 2026-12-23).
+  See [A-D12](#a-d12--announcing-an-unlock-decided-2026-12-23).
 - **Without the meta-game:** no menu link; the page's address shows one line and a way to switch it on. Not on the
   leaderboard, and the server refuses the rest
   ([Au-D7](./accounts-and-auth.md#au-d7--switching-the-meta-game-on-or-off-decided-2026-12-22-implemented)).
@@ -165,6 +164,17 @@ at startup. A check that fails loses nothing: the next one finds the same plays.
 - **Who can get it:** players with the meta-game who don't have it and are not banned. One that is off can't be given.
 - "Give" is in the list on the Manage page.
 
+### A-D12 — Announcing an unlock (DECIDED 2026-12-23)
+
+- **A notice at the top of every page** names what the player unlocked, what they did for it and what it paid. Not a
+  pop-up: that could cover "It's your turn".
+- **Within a few seconds,** on whatever page is open; otherwise on the next visit.
+- **It stays until the player closes it,** and is then closed on their other devices too
+  (`achievement_unlock.seen_at`). One that is unlocked while they read it is still announced.
+- **More than three:** the newest three are named, with a link to the achievements page for the rest.
+- **Unlocks from before the notice existed count as seen.**
+- **Without the meta-game:** no notice. What was not closed yet shows again once it is back on.
+
 ## Steps
 
 1. **Meta-game switch** — done.
@@ -174,4 +184,4 @@ at startup. A check that fails loses nothing: the next one finds the same plays.
 4. **Prestige** — done: "resets after prestige", its settings, times prestiged.
 5. **Other players** — done: leaderboard, player pages, secrets.
 6. **First dinner voter, and given by the admin** — done.
-7. Announcing an unlock on screen.
+7. **Announcing an unlock on screen** — done.

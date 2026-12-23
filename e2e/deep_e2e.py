@@ -212,6 +212,7 @@ def platform():
         "/api/achievements/prestige", "/api/admin/settings/achievements",
         "/api/achievements/leaderboard", "/api/achievements/players/{userId}",
         "/api/admin/achievements/{id}/candidates", "/api/admin/achievements/{id}/give",
+        "/api/achievements/unseen", "/api/achievements/seen",
     }
     check("OpenAPI lists every endpoint", expected <= paths, f"missing: {sorted(expected - paths)}")
     swagger = anonymous("GET", "/swagger")
