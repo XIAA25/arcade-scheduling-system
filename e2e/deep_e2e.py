@@ -212,7 +212,7 @@ def platform():
         "/api/achievements/prestige", "/api/admin/settings/achievements",
         "/api/achievements/leaderboard", "/api/achievements/players/{userId}",
         "/api/admin/achievements/{id}/candidates", "/api/admin/achievements/{id}/give",
-        "/api/achievements/unseen", "/api/achievements/seen",
+        "/api/achievements/unseen", "/api/achievements/seen", "/api/admin/users/{userId}/coins",
     }
     check("OpenAPI lists every endpoint", expected <= paths, f"missing: {sorted(expected - paths)}")
     swagger = anonymous("GET", "/swagger")
@@ -484,7 +484,7 @@ def raw_get(url):
 
 SETTINGS = "/api/admin/settings/queue"
 DEFAULT_QUEUE_SETTINGS = {"turnOfferSeconds": 120, "crossActivityTurnOfferSeconds": 30,
-                          "courtesyCooldownSeconds": 10, "maxCatchUpCycles": 1}
+                          "courtesyCooldownSeconds": 10, "maxCatchUpCycles": 1, "coinsPerCycle": 100}
 
 
 def queue_settings(admin):
@@ -507,7 +507,7 @@ def queue_settings(admin):
     check("refusals stored nothing", admin.call("GET", SETTINGS).body == DEFAULT_QUEUE_SETTINGS)
 
     changed = {"turnOfferSeconds": 45, "crossActivityTurnOfferSeconds": 15,
-               "courtesyCooldownSeconds": 0, "maxCatchUpCycles": 2}
+               "courtesyCooldownSeconds": 0, "maxCatchUpCycles": 2, "coinsPerCycle": 250}
     saved = admin.call("PUT", SETTINGS, changed)
     check("the admin saves valid settings", saved.status == 200 and saved.body == changed, detail(saved))
     check("players get them with the board", viewer.call("GET", "/api/board").body.get("queueSettings") == changed)
