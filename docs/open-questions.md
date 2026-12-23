@@ -86,7 +86,7 @@
 | A3 | Do permanent achievements give rewards? | **Resolved 2026-12-22:** yes, every level does ([A-D3](./product/achievements.md#a-d3--rewards)) |
 | A4 | Which metrics can conditions use besides cycles per activity? | **Resolved 2026-12-22:** a fixed list ([A-D1](./product/achievements.md#a-d1--the-admin-writes-achievements-as-a-sentence)) |
 | A5 | Retroactive progress when an admin adds an achievement? | **Resolved 2026-12-22:** yes: all-time for permanent ones, since the last prestige for repeatable ones ([A-D2](./product/achievements.md#a-d2--resets-after-prestige)) |
-| A6 | Visibility to other players (leaderboard, profiles)? | **Resolved 2026-12-22:** both, with secret achievements ([A-D5](./product/achievements.md#a-d5--leaderboard), [A-D6](./product/achievements.md#a-d6--secret-achievements)) |
+| A6 | Visibility to other players (leaderboard, profiles)? | **Resolved 2026-12-22:** both, with secret achievements ([A-D5](./product/achievements.md#a-d5--leaderboards-changed-2026-12-23), [A-D6](./product/achievements.md#a-d6--secret-achievements)) |
 
 ## Accounts
 

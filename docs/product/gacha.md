@@ -20,7 +20,8 @@ When friends add their own, they own the game.
 | 3 | Pulling: pulls, the collection, the bank and the settings | Implemented |
 | 4 | Creating items from the bank | Implemented |
 | 5 | Gifts: free pulls and creations | Implemented |
-| 6 | Other players' collections, and the prestige bonus | Next |
+| 6a | Three leaderboards, and other players' collections | Implemented |
+| 6b | The prestige bonus, with decimals | Next |
 
 ## Decisions
 
@@ -110,7 +111,7 @@ A player has an item or doesn't. A duplicate is sold at once for its rarity's co
 
 - **Pulls must never pay for themselves.** With the defaults, a pull that is always a duplicate returns about 25 coins on
   average, and about 75 with the highest prestige bonus, for a price of 100. The settings page says this average and warns
-  when it reaches the price. The bonus is added to that in step 6, when it exists.
+  when it reaches the price. The bonus is added to that in step 6b, when it exists.
 
 ### G-D6 — Images are stored in the database (2026-12-21)
 
@@ -147,11 +148,16 @@ numbered, so anyone could look through unseen images: it only serves the logo.
 
 - Their own items, and how many there are: in total and per rarity ("12 of 74"). Nothing about the ones they miss.
 - They can search their collection by name and description, and sort it by rarity, date or name (2026-12-23).
-- Other players' collections, from the leaderboard. An item they don't have themselves shows only its rarity.
+- Other players' collections, from the leaderboards ([A-D5](./achievements.md#a-d5--leaderboards-changed-2026-12-23)). An item
+  they don't have themselves shows only its rarity: **the server leaves out the rest**.
 
 ### G-D10 — Prestige bonus
 
-+1% on what duplicates pay, per prestige, up to 200 prestiges. Rounded, so 5 coins only become 6 after 10 prestiges.
++1% on what duplicates pay, per prestige, up to 200 prestiges. Both numbers become settings.
+
+**With decimals, not rounded (2026-12-23):** a duplicate of 5 coins pays 5.05 after one prestige. Rounded, the first nine
+prestiges would give nothing on the most common items. Two decimals are always exact, because what a duplicate pays and
+the bonus in percent are whole numbers. Prices, rewards and gifts stay whole numbers.
 
 ### G-D12 — Gifts (2026-12-23)
 
