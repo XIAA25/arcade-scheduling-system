@@ -33,9 +33,9 @@ fixed list in code; a new kind needs code.
 | Cycles | all three | Only plays that counted |
 | Total hours | all three | Only plays that counted; whole hours |
 | Different activities played | — | |
-| First voter in a dinner poll | — | Counted from when it is recorded; older polls have none |
+| First voter in a dinner poll | — | In how many polls they voted before anybody else ([Di-D2](./dinner.md)). Older polls have none |
 | Times prestiged | — | Always permanent |
-| Given by the admin | — | No statistic: the admin awards it by hand |
+| Given by the admin | — | No statistic: the admin gives it by hand ([A-D11](#a-d11--given-by-the-admin-decided-2026-12-23)). Always permanent |
 
 In code, what the admin writes is an **achievement rule** (`AchievementRule`): one rule makes one achievement per level,
 and per activity with "any activity". Limits: a name of 1 to 80 characters, 1 to 20 levels that each reach a different
@@ -155,6 +155,14 @@ at startup. A check that fails loses nothing: the next one finds the same plays.
   leaderboard, and the server refuses the rest
   ([Au-D7](./accounts-and-auth.md#au-d7--switching-the-meta-game-on-or-off-decided-2026-12-22-implemented)).
 
+### A-D11 — Given by the admin (DECIDED 2026-12-23)
+
+- **One level, with a reward, once per player.** For something that happens again, make another achievement: "Won the
+  tournament on 12 March". It is always permanent and can be secret.
+- **Giving asks first,** naming the player and what it pays. It can't be taken back: the player keeps it and the currency.
+- **Who can get it:** players with the meta-game who don't have it and are not banned. One that is off can't be given.
+- "Give" is in the list on the Manage page.
+
 ## Steps
 
 1. **Meta-game switch** — done.
@@ -163,5 +171,5 @@ at startup. A check that fails loses nothing: the next one finds the same plays.
    [A-D7](#a-d7--changing-achievements), the player's own page.
 4. **Prestige** — done: "resets after prestige", its settings, times prestiged.
 5. **Other players** — done: leaderboard, player pages, secrets.
-6. First dinner voter, and achievements given by the admin.
+6. **First dinner voter, and given by the admin** — done.
 7. Announcing an unlock on screen.
