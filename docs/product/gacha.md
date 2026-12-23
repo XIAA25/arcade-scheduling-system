@@ -19,8 +19,8 @@ When friends add their own, they own the game.
 | 2b | Item images are shrunk by the server (G-D6) | Implemented |
 | 3 | Pulling: pulls, the collection, the bank and the settings | Implemented |
 | 4 | Creating items from the bank | Implemented |
-| 5 | Gifts: free pulls and creations | Next |
-| 6 | Other players' collections, and the prestige bonus | |
+| 5 | Gifts: free pulls and creations | Implemented |
+| 6 | Other players' collections, and the prestige bonus | Next |
 
 ## Decisions
 
@@ -132,16 +132,15 @@ numbered, so anyone could look through unseen images: it only serves the logo.
   ([achievements A-D2](./achievements.md#a-d2--resets-after-prestige)), these coins are never paid later.
 - **The board says what each activity pays**, to players with the meta-game on.
 - Saved together with the play, so neither a crash nor a second request can lose or double them.
-- **The admin can give a player coins** from the Players page: 1 to 1,000,000, not to someone who is banned or has the
-  meta-game off. It can't be undone.
-- **A pull costs 100 coins** (a setting). Free pulls are used first.
+- **The admin can give a player coins**: see [G-D12](#g-d12--gifts-2026-12-23).
+- **A pull costs 100 coins** (a setting). Free pulls are used first: with 3 of them, 10 pulls cost 700.
 
 ### G-D8 — What the admin can do
 
 - Add, edit and delete items, on a page of its own: the admin plays too and shouldn't be spoiled. It shows the rarities
   with counts; opening one shows its items. Everywhere else, the admin sees what any player sees.
 - **Deleting** removes the item from every collection. Nobody is paid for it; if needed, the admin gives coins.
-- Give free pulls, and creations of a chosen rarity.
+- Give coins, free pulls, and creations of a chosen rarity ([G-D12](#g-d12--gifts-2026-12-23)).
 - Players can't edit or delete items, not even their own.
 
 ### G-D9 — What players see
@@ -153,6 +152,22 @@ numbered, so anyone could look through unseen images: it only serves the logo.
 ### G-D10 — Prestige bonus
 
 +1% on what duplicates pay, per prestige, up to 200 prestiges. Rounded, so 5 coins only become 6 after 10 prestiges.
+
+### G-D12 — Gifts (2026-12-23)
+
+From the Players page, the admin gives **one player at a time**:
+
+| Gift | At once | What it does |
+|---|---|---|
+| Coins | 1 to 1,000,000 | Added to the balance |
+| Free pulls | 1 to 1,000 | Pulls without paying, used before the coins |
+| Creations of a chosen rarity | 1 to 100 | Added to the bank, also past its limit (G-D4) |
+
+- Not to someone who is banned or has the meta-game off. A gift can't be undone.
+- **The player is told**, in a notice on top of every page: "You got 5 Rare creations". It stays until they close it, on
+  all their devices. Gifts from before this existed are not announced.
+- If the admin removes a rarity, the creations of it are lost (G-D3), and so is a notice about them.
+- No button to give something to everyone: with a group of friends, one at a time is quick enough.
 
 ### G-D11 — Trading removed (2026-12-21)
 
