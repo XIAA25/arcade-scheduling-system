@@ -17,8 +17,8 @@ When friends add their own, they own the game.
 | 1 | Coins per cycle, and coins given by the admin (G-D7) | Implemented |
 | 2 | Items: the module and the admin's "Manage items" page, configurable rarities, and what an activity pays on the board | Implemented |
 | 2b | Item images are shrunk by the server (G-D6) | Implemented |
-| 3 | Pulling: pulls, the collection, the bank and the settings | Next |
-| 4 | Creating items from the bank | |
+| 3 | Pulling: pulls, the collection, the bank and the settings | Implemented |
+| 4 | Creating items from the bank | Next |
 | 5 | Gifts: free pulls and creations | |
 | 6 | Other players' collections, and the prestige bonus | |
 
@@ -50,6 +50,13 @@ pull
 
 One request can pull many times, up to 1,000. The pulls happen one after the other, so an earlier one counts for the next.
 
+**All or nothing (2026-12-23):** a player who can't afford every pull they ask for gets none of them, and is told how many
+they can afford. The page offers one pull, a number of their choice, or as many as they can afford.
+
+**Every pull is shown with an animation (2026-12-23)** that starts the same and builds up further the rarer it is, so
+its length gives the suspense. Several pulls play one by one. "Skip all" is there at any point and leads to a recap of the
+whole pull, not only of what was left. The stages are in the dashboard's DESIGN.md, under "Gacha".
+
 ### G-D3 — Rarities and the creation chance
 
 **The admin decides which rarities there are**, on the "Change the rarities" page: name, order, pull chance, maximum
@@ -59,8 +66,7 @@ to exactly 100%.
 - 1 to 20 rarities. Names are unique, ignoring capitals. Chances have at most two decimals; 0% is allowed.
 - Renaming and reordering are always safe: an item belongs to the rarity, not to its name or place.
 - **A rarity can only be removed when it has no items**: they are moved or deleted first. Creations waiting for it don't
-  block that: they are lost, without compensation. The page says how many before that happens (from step 3 on, when there
-  are any).
+  block that: they are lost, without compensation. The page says how many before that happens.
 - **Effect**, one per rarity, from a list fixed in code: none, **shine** (a streak of light now and then), **glow** (a soft
   pulse in its colour) or **rainbow** (shifting colours instead of its own). Shown on the rarity's name and around an
   item's image.
@@ -100,8 +106,8 @@ spread by the square root of the pull chance.
 A player has an item or doesn't. A duplicate is sold at once for its rarity's coins, so there is no scrapping by hand.
 
 - **Pulls must never pay for themselves.** With the defaults, a pull that is always a duplicate returns about 25 coins on
-  average, and about 75 with the highest prestige bonus, for a price of 100. The settings page warns when the numbers go
-  over the price.
+  average, and about 75 with the highest prestige bonus, for a price of 100. The settings page says this average and warns
+  when it reaches the price. The bonus is added to that in step 6, when it exists.
 
 ### G-D6 — Images are stored in the database (2026-12-21)
 
@@ -112,7 +118,7 @@ database, its backups and the pages on a phone stay light. Transparency is kept,
 taken is removed, and an animation becomes a still image. The logo is stored as uploaded.
 
 Item images get their own address,
-which checks who asks: only the admin now, and from step 3 also the players who own the item. The general address is
+which checks who asks: the admin has one, and players have one that only serves the items they own. The general address is
 numbered, so anyone could look through unseen images: it only serves the logo.
 
 ### G-D7 — Coins (implemented)
@@ -138,6 +144,7 @@ numbered, so anyone could look through unseen images: it only serves the logo.
 ### G-D9 — What players see
 
 - Their own items, and how many there are: in total and per rarity ("12 of 74"). Nothing about the ones they miss.
+- They can search their collection by name and description, and sort it by rarity, date or name (2026-12-23).
 - Other players' collections, from the leaderboard. An item they don't have themselves shows only its rarity.
 
 ### G-D10 — Prestige bonus
