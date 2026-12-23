@@ -49,17 +49,18 @@ new word, add it here first.
 
 | Term | Definition |
 |------|-----------|
-| **Character** | A collectible item: image, name, description, rarity. |
-| **Pool** | All characters that exist on the installation. |
-| **Base set** | Characters uploaded by the admin. |
-| **Rarity** | A tier with a drop weight (v2: Common … Godslayer, 8 tiers). |
-| **Pull** | One gacha draw: roll a rarity, then roll **base** or **extend**. |
-| **Base roll** | The pull gives an existing character of the rolled rarity. |
-| **Extend roll** | The pull asks the player to create a new character of the rolled rarity. It joins the pool for everyone, and the creator owns it immediately. The player may skip, and then gets nothing. |
-| **Discovered** | A character that at least one player owns. **ASSUMED** definition. |
-| **Collection** | The characters a player owns, with counts. |
-| **Scrap** | Exchange owned characters for currency. |
-| **Currency** | The spendable resource. Its display name is configurable ("home-arcade-dollars"). One currency for rewards, prestige, scrapping and pulls. Its balance is the sum of its transactions. |
+| **Item** | What players collect: a name, an image, a description and a rarity. Called "character" in v2. |
+| **Pool** | All items that exist on the installation. |
+| **Rarity** | One of eleven tiers with a pull chance, fixed in code: common, uncommon, rare, epic, legendary, uber, super uber, ultra uber, godlike, godslayer, transcendental. |
+| **Pull** | One gacha draw: roll a rarity, then an existing item or a **creation**. |
+| **Creation** | The right to create one item of a rarity, from a pull or given by the admin. Called "extend" before 2026-12-23. |
+| **Bank** | A player's waiting creations. |
+| **Author** | Who created an item from a creation. An item added by the admin has none. |
+| **Discovered** | An item that at least one player owns. |
+| **Collection** | The items a player owns. Each at most once. |
+| **Duplicate** | A pulled item the player already has. Sold at once for coins; there is no other scrapping. |
+| **Coins per cycle** | What a counted cycle pays: the activity's own amount, or the default. Code: `coinsPerCycle`. |
+| **Currency** | The spendable resource. Its display name is configurable ("home-arcade-dollars"). One currency for cycles, rewards, prestige, duplicates and pulls. Its balance is the sum of its transactions. |
 
 ## Achievements
 

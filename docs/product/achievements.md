@@ -119,7 +119,7 @@ name, sentence, activity, date, reward); hiding them in the browser is not enoug
 
 ### A-D8 — The currency
 
-- One currency for rewards, prestige, pulls and scrapping characters. The admin sets its name on the Branding screen
+- One currency for cycles, rewards, prestige, pulls and duplicates ([gacha G-D7](./gacha.md#g-d7--coins-implemented)). The admin sets its name on the Branding screen
   ([S-D3](./settings-and-admin.md#s-d3--branding-name-two-colours-and-logo-decided-2026-12-21-implemented)); until then
   it is "coins".
 - **It lives in `asso-core`, as a list of transactions** (player, amount, reason); the balance is their sum. The

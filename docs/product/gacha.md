@@ -1,81 +1,126 @@
 # Gacha
 
-> Recorded: 2026-12-21 · Module: `asso-gacha` · Part of the meta-game: one opt-in at registration covers gacha and achievements.
+> Recorded: 2026-12-21 · Designed and approved: 2026-12-23 · Module: `asso-gacha` · Part of the meta-game: one opt-in covers gacha and achievements.
 
 ## Purpose
 
-A collection meta-game. Players pull characters, and the pool grows as players add their own
-characters. The result is an effectively infinite gacha specific to the friend group.
+A collection meta-game. Players pull **items**, and the pool grows as players create their own. The result is an
+effectively infinite gacha, specific to the friend group.
+
+**Why players create items:** Guillaume does not want to curate hundreds of items with images and descriptions alone.
+When friends add their own, they own the game.
+
+## Steps
+
+| Step | What | Status |
+|------|------|--------|
+| 1 | Coins per cycle, and coins given by the admin (G-D7) | Implemented |
+| 2 | Items: the module and the admin's "Manage items" page | Next |
+| 3 | Pulling: pulls, the collection, the bank and the settings | |
+| 4 | Creating items from the bank | |
+| 5 | Gifts: free pulls and creations | |
+| 6 | Other players' collections, and the prestige bonus | |
 
 ## Decisions
 
-### G-D1 — Admin uploads a base set (DECIDED)
+All decided by Guillaume on 2026-12-23, unless a date says otherwise.
 
-The admin uploads an initial set of roughly **100–300 characters** (image, name, description, rarity).
-v2 shipped its pool as image folders per rarity plus `gacha_config.py`.
+### G-D1 — Items
 
-### G-D2 — Pull = roll rarity, then roll base or extend (DECIDED)
+- An item has a **name**, an **image**, a **description** and a **rarity**.
+- **The name is unique across all rarities**, ignoring capitals and spaces around it. Who enters a name that exists is
+  told so. The database enforces it too, for two people saving the same name at once.
+- **Author:** an item made from a pull shows its creator, also when that is the admin. An item the admin adds on the
+  admin page has no author, and the admin doesn't own it.
+- The admin can add items at any time. The first set is Guillaume's own work, after everything is built and tested.
+
+### G-D2 — Pull = roll a rarity, then an item or a creation
 
 ```
 pull
- ├─ roll rarity (weighted)
- └─ roll BASE or EXTEND for that rarity
-     ├─ BASE   → player receives a random existing character of that rarity
-     └─ EXTEND → player must create a new character (image + name + description)
-                  ├─ submitted → added to the pool permanently, for everyone;
-                  │              creator owns it immediately
-                  └─ skipped   → player receives nothing
+ ├─ roll the rarity (weighted)
+ └─ roll ITEM or CREATION for that rarity
+     ├─ ITEM     → a random existing item of that rarity
+     │              ├─ new for the player → unlocked
+     │              └─ already theirs     → sold at once (G-D5)
+     └─ CREATION → banked: the player may create an item of that rarity (G-D4)
 ```
 
-**Why:** Guillaume does not want to curate hundreds of characters with images and descriptions by
-himself. When friends add their own characters, they own the game and it becomes specific to their
-group.
+One request can pull many times, up to 1,000. The pulls happen one after the other, so an earlier one counts for the next.
 
-### G-D3 — Extend probability adapts to global discovery (DECIDED, formula OPEN)
+### G-D3 — Rarities and the creation chance
 
-The chance of rolling extend versus base changes over time, based on how many characters are
-discovered across all players. The formula is OPEN.
+Eleven rarities, **fixed in code**. All numbers below are admin settings; these are the defaults. The pull chances add up
+to 100%. "Items to start with" is only advice for the first set: 300 items, spread by the square root of the pull chance.
 
-### G-D4 — Trading removed (DECIDED)
+| Rarity | Pull chance | Items to start with | Maximum creation chance | Coins for a duplicate |
+|---|---|---|---|---|
+| Common | 38% | 74 | 20% | 5 |
+| Uncommon | 26% | 61 | 19% | 8 |
+| Rare | 17% | 50 | 18% | 15 |
+| Epic | 9.5% | 37 | 17% | 25 |
+| Legendary | 5% | 27 | 16% | 50 |
+| Uber | 2.5% | 19 | 15% | 100 |
+| Super uber | 1% | 12 | 14% | 200 |
+| Ultra uber | 0.5% | 9 | 13% | 400 |
+| Godlike | 0.25% | 6 | 12% | 800 |
+| Godslayer | 0.15% | 5 | 11% | 1,500 |
+| Transcendental | 0.1% | 0 | 10% | 3,000 |
+
+- **Creation chance = maximum × (items somebody owns ÷ items that exist)**, per rarity. Players mostly discover what
+  exists first, then add more; adding items lowers the chance until they are found.
+- **A rarity without items always gives a creation.** Transcendental starts empty on purpose: the first one to roll it
+  creates it.
+
+### G-D4 — Creations are banked
+
+- Nobody is expected to create an item on the spot, so a creation waits in the player's bank until they use it. There is
+  no skipping.
+- **With 10 or more waiting (a setting), the player can't pull** until they are below it. One big pull or a gift may go
+  past the limit: 9 waiting, then a pull of 1,000 that gives 12 more, makes 21.
+- The new item goes live at once, **without approval**, and its creator owns it at once.
+
+### G-D5 — No doubles
+
+A player has an item or doesn't. A duplicate is sold at once for its rarity's coins, so there is no scrapping by hand.
+
+- **Pulls must never pay for themselves.** With the defaults, a pull that is always a duplicate returns about 25 coins on
+  average, and about 75 with the highest prestige bonus, for a price of 100. The settings page warns when the numbers go
+  over the price.
+
+### G-D6 — Images are stored in the database (2026-12-21)
+
+See [ADR-004](../../ass-orchestrator/docs/decisions/ADR-004-images-in-database.md). Item images get their own address,
+which checks that the player owns the item: the general one is numbered, so anyone could look through unseen images.
+
+### G-D7 — Coins (implemented)
+
+- **A counted cycle pays coins:** the activity's own amount, or the default from the settings (100). So something less
+  popular, like cleaning the kitchen, can pay more. 0 to 1,000,000; 0 pays nothing.
+- **Only while the player's meta-game is on.** Unlike achievements, which do count plays from while it was off
+  ([achievements A-D2](./achievements.md#a-d2--resets-after-prestige)), these coins are never paid later.
+- Saved together with the play, so neither a crash nor a second request can lose or double them.
+- **The admin can give a player coins** from the Players page: 1 to 1,000,000, not to someone who is banned or has the
+  meta-game off. It can't be undone.
+- **A pull costs 100 coins** (a setting). Free pulls are used first.
+
+### G-D8 — What the admin can do
+
+- Add, edit and delete items, on a page of its own: the admin plays too and shouldn't be spoiled. It shows the rarities
+  with counts; opening one shows its items. Everywhere else, the admin sees what any player sees.
+- **Deleting** removes the item from every collection. Nobody is paid for it; if needed, the admin gives coins.
+- Give free pulls, and creations of a chosen rarity.
+- Players can't edit or delete items, not even their own.
+
+### G-D9 — What players see
+
+- Their own items, and how many there are: in total and per rarity ("12 of 74"). Nothing about the ones they miss.
+- Other players' collections, from the leaderboard. An item they don't have themselves shows only its rarity.
+
+### G-D10 — Prestige bonus
+
++1% on what duplicates pay, per prestige, up to 200 prestiges. Rounded, so 5 coins only become 6 after 10 prestiges.
+
+### G-D11 — Trading removed (2026-12-21)
 
 **Why:** trading let some players grow their collection much faster than others.
-
-### G-D5 — Scrapping kept; economy is an admin setting (DECIDED)
-
-Players can still scrap characters for currency and spend currency on pulls. The scrap values, the
-pull cost and the currency name are admin-managed settings, not constants.
-
-v2 reference: `app/services/shard_service.py` (scrap value per rarity, some rarities not scrappable,
-"scrap all duplicates", buy pull with shards).
-
-### G-D6 — Character images are stored in the database (DECIDED)
-
-See [ADR-004](../../ass-orchestrator/docs/decisions/ADR-004-images-in-database.md).
-
-## Assumptions (confirm)
-
-- The created character gets the **rolled** rarity. The creator does not choose it.
-- "Discovered" means at least one player owns the character.
-- Rarity tiers and weights stay configurable. v2 default: Common 40%, Uncommon 30%, Rare 17%, Epic 8%,
-  Legendary 3%, Uber 1.25%, Godlike 0.5%, Godslayer 0.25%. **Queueing-System-v3 adds a ninth, hidden
-  tier "F"** (weight 0.001, Common lowered to 39.999).
-- Queueing-System-v3 defines **about 1,000 characters** in code (anime, Pokémon, Touhou, games…). The
-  admin's base set (100–300) could be a selection from them. To decide in the gacha step.
-- The admin can **gift pulls and shards** to a player (v2 and v3).
-- Undiscovered characters stay hidden in the collection view (v2 showed "?").
-
-## Open questions
-
-See [open questions → Gacha](../open-questions.md#gacha). The most impactful:
-
-- **How are pulls earned now?** v2 awarded one pull per 15 minutes of play time, plus idle-game pulls.
-  Time is no longer the fairness metric and the idle game is gone. Sources could be cycles,
-  prestige currency or scrapping.
-- **Empty rarity:** if a rarity has no characters yet (likely for the top tiers right after setup),
-  does a base roll become a forced extend, or is it re-rolled?
-- **Moderation:** user-created characters are permanent and visible to everyone. Can the admin edit
-  or remove them? Is there an approval step?
-- **Deferral:** can a player postpone creating their character (for example, finish it at home), and
-  for how long? v2 already persisted pending pulls (`gacha_pending_pulls`).
-- Image constraints: maximum size, formats, aspect ratio.
-- ~~Is the scrap currency the same as the prestige currency?~~ Yes ([achievements A-D8](./achievements.md#a-d8--the-currency)).
