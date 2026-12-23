@@ -586,7 +586,7 @@ def board_branding_dashboard(admin):
         body, headers = multipart_file("big.png", png + bytes(5 * 1024 * 1024))
         too_large = admin.call("PUT", "/api/admin/branding/logo", raw_body=body, headers=headers)
         check("a logo over 5 MB is refused with 413 and a clear message",
-              too_large.status == 413 and "at most 5120 KB" in str(too_large.body), detail(too_large))
+              too_large.status == 413 and "at most 5 MB" in str(too_large.body), detail(too_large))
         body, headers = multipart_file("huge.png", png + bytes(int(6.5 * 1024 * 1024)))
         huge = admin.call("PUT", "/api/admin/branding/logo", raw_body=body, headers=headers)
         check("an upload over the server's multipart limit (6 MB) is refused with 413 before it is read",
