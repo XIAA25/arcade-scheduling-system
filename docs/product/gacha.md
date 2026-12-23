@@ -16,6 +16,7 @@ When friends add their own, they own the game.
 |------|------|--------|
 | 1 | Coins per cycle, and coins given by the admin (G-D7) | Implemented |
 | 2 | Items: the module and the admin's "Manage items" page, configurable rarities, and what an activity pays on the board | Implemented |
+| 2b | Item images are shrunk by the server (G-D6) | Implemented |
 | 3 | Pulling: pulls, the collection, the bank and the settings | Next |
 | 4 | Creating items from the bank | |
 | 5 | Gifts: free pulls and creations | |
@@ -28,7 +29,7 @@ All decided by Guillaume on 2026-12-23, unless a date says otherwise.
 ### G-D1 — Items
 
 - An item has a **name**, an **image**, a **description** and a **rarity**.
-- Name: 1 to 60 characters. Description: 1 to 500. Image: PNG, JPEG or WebP, at most 5 MB, shown as a square.
+- Name: 1 to 60 characters. Description: 1 to 500. Image: PNG, JPEG or WebP, at most 10 MB, shown as a square.
 - **The name is unique across all rarities**, ignoring capitals and spaces around it. Who enters a name that exists is
   told so. The database enforces it too, for two people saving the same name at once.
 - **Author:** an item made from a pull shows its creator, also when that is the admin. An item the admin adds on the
@@ -104,7 +105,13 @@ A player has an item or doesn't. A duplicate is sold at once for its rarity's co
 
 ### G-D6 — Images are stored in the database (2026-12-21)
 
-See [ADR-004](../../ass-orchestrator/docs/decisions/ADR-004-images-in-database.md). Item images get their own address,
+See [ADR-004](../../ass-orchestrator/docs/decisions/ADR-004-images-in-database.md).
+
+**The server shrinks every item image** to sides of at most 800 pixels and keeps only that version (2026-12-23), so the
+database, its backups and the pages on a phone stay light. Transparency is kept, a photo is turned upright, where it was
+taken is removed, and an animation becomes a still image. The logo is stored as uploaded.
+
+Item images get their own address,
 which checks who asks: only the admin now, and from step 3 also the players who own the item. The general address is
 numbered, so anyone could look through unseen images: it only serves the logo.
 
