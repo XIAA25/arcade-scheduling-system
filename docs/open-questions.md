@@ -68,14 +68,14 @@
 
 | # | Question | Status |
 |---|----------|--------|
-| G1 | How are pulls earned now (cycles, currency only, achievements)? | Open |
-| G2 | Base roll on a rarity with no characters yet: forced extend, or re-roll? | Open |
-| G3 | Moderation of player-created characters: approval step? Admin edit/remove? | Open |
-| G4 | Can an extend be deferred? Until when? | Open |
+| G1 | How are pulls earned now (cycles, currency only, achievements)? | **Resolved 2026-12-23:** with coins: cycles, achievements, prestiges and duplicates pay them, and a pull costs them ([G-D7](./product/gacha.md#g-d7--coins-implemented)) |
+| G2 | Base roll on a rarity with no characters yet: forced extend, or re-roll? | **Resolved 2026-12-23:** always a creation ([G-D3](./product/gacha.md#g-d3--rarities-and-the-creation-chance)) |
+| G3 | Moderation of player-created characters: approval step? Admin edit/remove? | **Resolved 2026-12-23:** no approval; the admin edits and deletes ([G-D8](./product/gacha.md#g-d8--what-the-admin-can-do)) |
+| G4 | Can an extend be deferred? Until when? | **Resolved 2026-12-23:** yes, without a time limit, but 10 waiting creations stop a player from pulling ([G-D4](./product/gacha.md#g-d4--creations-are-banked)) |
 | G5 | Image limits (size, formats, aspect ratio) | Open |
 | G6 | Same currency for scrap and prestige? | **Resolved 2026-12-22:** yes, one currency ([achievements A-D8](./product/achievements.md#a-d8--the-currency)) |
-| G7 | Adaptive base/extend formula | Open — "for later" |
-| G8 | Base-set upload format (zip with manifest? one by one in the dashboard? v2 folder layout import?) | Open |
+| G7 | Adaptive base/extend formula | **Resolved 2026-12-23:** maximum × discovered ÷ existing, per rarity ([G-D3](./product/gacha.md#g-d3--rarities-and-the-creation-chance)) |
+| G8 | Base-set upload format (zip with manifest? one by one in the dashboard? v2 folder layout import?) | **Resolved 2026-12-23:** none for now: Guillaume adds the first set after everything is built ([G-D1](./product/gacha.md#g-d1--items)) |
 
 ## Achievements
 

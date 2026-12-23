@@ -2,7 +2,7 @@
 
 Technical decisions that shape the codebase. Workspace-level ADRs live here. Backend ADRs live in
 the backend repository, so that someone who clones only the backend still has them. Product decisions
-(queue fairness, gacha extend, removing the idle game and trading, …) are recorded with an ID in the
+(queue fairness, gacha creations, removing the idle game and trading, …) are recorded with an ID in the
 feature documents under [`../product/`](../product/vision-and-scope.md).
 
 | ADR | Title | Location | Status |

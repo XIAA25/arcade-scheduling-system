@@ -39,7 +39,7 @@ device only (`localStorage`); the backend never knows it. The brand colours are 
 
 ### S-D5 — Queue settings are admin settings (DECIDED 2026-12-22, implemented)
 
-The admin changes four queue values on the dashboard's **Settings** page. They are stored in the database (one
+The admin changes five values on the dashboard's **Settings** page. They are stored in the database (one
 row, table `queue_settings`), which is their only source: the former configuration properties are gone.
 
 | Setting | Default | Allowed | Used by |
@@ -48,6 +48,7 @@ row, table `queue_settings`), which is their only source: the former configurati
 | Time to accept while playing elsewhere | 30 s | 10–300 s, never longer than the time to accept a turn | [Q-D9](./queue.md#q-d9--switching-activity-while-playing-decided-2026-12-21-implemented) |
 | Courtesy cooldown | 10 s | 0–300 s (0 switches it off) | [Q-D11](./queue.md#q-d11--courtesy-cooldown-decided-2026-12-21-implemented) |
 | Maximum catch-up (K) | 1 cycle | 0–10 (0: nobody catches up) | [Q-D13](./queue.md) |
+| Reward per cycle | 100 coins | 0–1,000,000 | [Gacha G-D7](./gacha.md#g-d7--coins-implemented); an activity can have its own amount |
 
 - **A change applies from the next turn offer, cooldown or join.** An offer already made keeps its deadline and a
   running cooldown keeps its end: players never see a deadline they are watching move.
@@ -69,7 +70,7 @@ variable in docker compose).
 | `TURN_TIMEOUT_SECONDS` | Time to accept a turn | **Implemented:** admin setting (S-D5) |
 | `CROSS_GAME_TURN_TIMEOUT_SECONDS` (v3 only) | Time to accept an offer while playing elsewhere | **Implemented:** admin setting (S-D5) |
 | `COURTESY_COOLDOWN_SECONDS` | Rejoin cooldown | **Implemented:** admin setting (S-D5) |
-| `GACHA_MINUTES_PER_PULL` | Pull earning rate | Admin setting (the earning model changes; see gacha) |
+| `GACHA_MINUTES_PER_PULL` | Pull earning rate | Replaced by coins per cycle and the price of a pull ([gacha G-D7](./gacha.md#g-d7--coins-implemented)) |
 | `GACHA_RARITY_WEIGHTS` | Rarity drop weights | Admin setting |
 | Scrap values / pull cost / non-scrappable rarities | Economy | Admin setting |
 | `PRESENCE_ACTIVE_WINDOW_SECONDS` | "Active" window | **Fixed** at 30 minutes; only used for the dinner message ([Di-D3](./dinner.md)) |
@@ -92,7 +93,7 @@ also **gift pulls and shards** to a player. These are assumed to stay.
 - Currency display name ("home-arcade-dollars")
 - Achievement definitions, prestige threshold and reward: **implemented** ([achievements A-D4](./achievements.md#a-d4--prestige)). The prestige bonus and its limit come with the gacha
 - UI customisation: **implemented** for name, two colours and logo (S-D3), and each player's theme (S-D4)
-- Gacha base set upload and character management
+- Gacha items, chances and prices ([gacha](./gacha.md))
 - **Per-player** preference: the order activities are listed in: **implemented** ([queue Q-D6](./queue.md#q-d6--each-player-chooses-the-order-of-activities-decided-2026-12-21-implemented))
 
 ## Open questions
