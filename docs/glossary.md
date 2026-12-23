@@ -51,7 +51,7 @@ new word, add it here first.
 |------|-----------|
 | **Item** | What players collect: a name, an image, a description and a rarity. Called "character" in v2. |
 | **Pool** | All items that exist on the installation. |
-| **Rarity** | One of eleven tiers with a pull chance, fixed in code: common, uncommon, rare, epic, legendary, uber, super uber, ultra uber, godlike, godslayer, transcendental. |
+| **Rarity** | A tier of the gacha, set by the admin: a name, a colour with an effect, a pull chance, a maximum creation chance and what a duplicate pays. An installation starts with eleven, from common to transcendental. |
 | **Pull** | One gacha draw: roll a rarity, then an existing item or a **creation**. |
 | **Creation** | The right to create one item of a rarity, from a pull or given by the admin. Called "extend" before 2026-12-23. |
 | **Bank** | A player's waiting creations. |

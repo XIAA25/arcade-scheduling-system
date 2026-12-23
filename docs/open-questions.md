@@ -72,7 +72,7 @@
 | G2 | Base roll on a rarity with no characters yet: forced extend, or re-roll? | **Resolved 2026-12-23:** always a creation ([G-D3](./product/gacha.md#g-d3--rarities-and-the-creation-chance)) |
 | G3 | Moderation of player-created characters: approval step? Admin edit/remove? | **Resolved 2026-12-23:** no approval; the admin edits and deletes ([G-D8](./product/gacha.md#g-d8--what-the-admin-can-do)) |
 | G4 | Can an extend be deferred? Until when? | **Resolved 2026-12-23:** yes, without a time limit, but 10 waiting creations stop a player from pulling ([G-D4](./product/gacha.md#g-d4--creations-are-banked)) |
-| G5 | Image limits (size, formats, aspect ratio) | Open |
+| G5 | Image limits (size, formats, aspect ratio) | **Resolved 2026-12-23:** the same as the logo: PNG, JPEG or WebP, at most 5 MB ([G-D1](./product/gacha.md#g-d1--items)) |
 | G6 | Same currency for scrap and prestige? | **Resolved 2026-12-22:** yes, one currency ([achievements A-D8](./product/achievements.md#a-d8--the-currency)) |
 | G7 | Adaptive base/extend formula | **Resolved 2026-12-23:** maximum × discovered ÷ existing, per rarity ([G-D3](./product/gacha.md#g-d3--rarities-and-the-creation-chance)) |
 | G8 | Base-set upload format (zip with manifest? one by one in the dashboard? v2 folder layout import?) | **Resolved 2026-12-23:** none for now: Guillaume adds the first set after everything is built ([G-D1](./product/gacha.md#g-d1--items)) |

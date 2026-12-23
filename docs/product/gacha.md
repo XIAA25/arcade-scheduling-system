@@ -15,8 +15,8 @@ When friends add their own, they own the game.
 | Step | What | Status |
 |------|------|--------|
 | 1 | Coins per cycle, and coins given by the admin (G-D7) | Implemented |
-| 2 | Items: the module and the admin's "Manage items" page | Next |
-| 3 | Pulling: pulls, the collection, the bank and the settings | |
+| 2 | Items: the module and the admin's "Manage items" page, configurable rarities, and what an activity pays on the board | Implemented |
+| 3 | Pulling: pulls, the collection, the bank and the settings | Next |
 | 4 | Creating items from the bank | |
 | 5 | Gifts: free pulls and creations | |
 | 6 | Other players' collections, and the prestige bonus | |
@@ -28,6 +28,7 @@ All decided by Guillaume on 2026-12-23, unless a date says otherwise.
 ### G-D1 — Items
 
 - An item has a **name**, an **image**, a **description** and a **rarity**.
+- Name: 1 to 60 characters. Description: 1 to 500. Image: PNG, JPEG or WebP, at most 5 MB, shown as a square.
 - **The name is unique across all rarities**, ignoring capitals and spaces around it. Who enters a name that exists is
   told so. The database enforces it too, for two people saving the same name at once.
 - **Author:** an item made from a pull shows its creator, also when that is the admin. An item the admin adds on the
@@ -50,22 +51,35 @@ One request can pull many times, up to 1,000. The pulls happen one after the oth
 
 ### G-D3 — Rarities and the creation chance
 
-Eleven rarities, **fixed in code**. All numbers below are admin settings; these are the defaults. The pull chances add up
-to 100%. "Items to start with" is only advice for the first set: 300 items, spread by the square root of the pull chance.
+**The admin decides which rarities there are**, on the "Change the rarities" page: name, order, pull chance, maximum
+creation chance, what a duplicate pays, colour and effect. They are saved together, because the pull chances must add up
+to exactly 100%.
 
-| Rarity | Pull chance | Items to start with | Maximum creation chance | Coins for a duplicate |
-|---|---|---|---|---|
-| Common | 38% | 74 | 20% | 5 |
-| Uncommon | 26% | 61 | 19% | 8 |
-| Rare | 17% | 50 | 18% | 15 |
-| Epic | 9.5% | 37 | 17% | 25 |
-| Legendary | 5% | 27 | 16% | 50 |
-| Uber | 2.5% | 19 | 15% | 100 |
-| Super uber | 1% | 12 | 14% | 200 |
-| Ultra uber | 0.5% | 9 | 13% | 400 |
-| Godlike | 0.25% | 6 | 12% | 800 |
-| Godslayer | 0.15% | 5 | 11% | 1,500 |
-| Transcendental | 0.1% | 0 | 10% | 3,000 |
+- 1 to 20 rarities. Names are unique, ignoring capitals. Chances have at most two decimals; 0% is allowed.
+- Renaming and reordering are always safe: an item belongs to the rarity, not to its name or place.
+- **A rarity can only be removed when it has no items**: they are moved or deleted first. Creations waiting for it don't
+  block that: they are lost, without compensation. The page says how many before that happens (from step 3 on, when there
+  are any).
+- **Effect**, one per rarity, from a list fixed in code: none, **shine** (a streak of light now and then), **glow** (a soft
+  pulse in its colour) or **rainbow** (shifting colours instead of its own). Shown on the rarity's name and around an
+  item's image.
+
+These eleven are what an installation starts with. "Items to start with" is only advice for the first set: 300 items,
+spread by the square root of the pull chance.
+
+| Rarity | Pull chance | Items to start with | Maximum creation chance | Coins for a duplicate | Effect |
+|---|---|---|---|---|---|
+| Common | 38% | 74 | 20% | 5 | None |
+| Uncommon | 26% | 61 | 19% | 8 | None |
+| Rare | 17% | 50 | 18% | 15 | None |
+| Epic | 9.5% | 37 | 17% | 25 | None |
+| Legendary | 5% | 27 | 16% | 50 | Shine |
+| Uber | 2.5% | 19 | 15% | 100 | Shine |
+| Super uber | 1% | 12 | 14% | 200 | Glow |
+| Ultra uber | 0.5% | 9 | 13% | 400 | Glow |
+| Godlike | 0.25% | 6 | 12% | 800 | Glow |
+| Godslayer | 0.15% | 5 | 11% | 1,500 | Glow |
+| Transcendental | 0.1% | 0 | 10% | 3,000 | Rainbow |
 
 - **Creation chance = maximum × (items somebody owns ÷ items that exist)**, per rarity. Players mostly discover what
   exists first, then add more; adding items lowers the chance until they are found.
@@ -91,7 +105,8 @@ A player has an item or doesn't. A duplicate is sold at once for its rarity's co
 ### G-D6 — Images are stored in the database (2026-12-21)
 
 See [ADR-004](../../ass-orchestrator/docs/decisions/ADR-004-images-in-database.md). Item images get their own address,
-which checks that the player owns the item: the general one is numbered, so anyone could look through unseen images.
+which checks who asks: only the admin now, and from step 3 also the players who own the item. The general address is
+numbered, so anyone could look through unseen images: it only serves the logo.
 
 ### G-D7 — Coins (implemented)
 
@@ -99,6 +114,7 @@ which checks that the player owns the item: the general one is numbered, so anyo
   popular, like cleaning the kitchen, can pay more. 0 to 1,000,000; 0 pays nothing.
 - **Only while the player's meta-game is on.** Unlike achievements, which do count plays from while it was off
   ([achievements A-D2](./achievements.md#a-d2--resets-after-prestige)), these coins are never paid later.
+- **The board says what each activity pays**, to players with the meta-game on.
 - Saved together with the play, so neither a crash nor a second request can lose or double them.
 - **The admin can give a player coins** from the Players page: 1 to 1,000,000, not to someone who is banned or has the
   meta-game off. It can't be undone.
