@@ -70,6 +70,19 @@ for everyone, so a player can show it to a friend, and large enough for a TV.
   the branding (`player_address`) but saved on its own: `PUT /api/admin/branding/player-address`.
 - **The code is drawn in the browser** (library `uqr`), so it needs no internet.
 
+### S-D7 — Backup (DECIDED 2026-12-24, implemented)
+
+"Download a backup" under Settings gives the admin one file with the whole database, item images included.
+
+- **PostgreSQL's own tool makes it** (`pg_dump`, installed in the backend's image), from one snapshot: a backup made during
+  an event is consistent, and nobody has to wait for it. The server keeps no copy.
+- **Restoring is a few commands on the PC, not a button** ([README](../../README.md#backup)): it replaces everything. It is all
+  or nothing, and refuses to start while the backend runs.
+- **The file is private:** it holds every account, with hashed passwords. Only admins can download it, and the page says so.
+- **Not in it:** `.env`.
+- An end-to-end test (`e2e/backup_e2e.py`) restores a backup and compares every table.
+- Endpoint: `GET /api/admin/backup`.
+
 ## Inventory of v2 settings (all hard-coded in v2)
 
 Source: v2 `app/config.py` and `app/gacha_config.py`. Each became a **runtime admin

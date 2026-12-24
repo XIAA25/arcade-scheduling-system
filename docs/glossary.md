@@ -22,6 +22,7 @@ new word, add it here first.
 | **Admin** | A user with the admin role on this installation. | role `ADMIN` | DECIDED |
 | **Branding** | How an installation presents itself: the arcade's name, primary and secondary colours and logo, set by the admin. Code: `Branding` / `/api/branding`. |
 | **Address for phones** | Where players open the dashboard, set by the admin for the QR code. Code: `Branding.playerAddress`. |
+| **Backup** | One file with the whole database, downloaded by the admin. Code: `DatabaseExporter` / `GET /api/admin/backup`. |
 | **Queue settings** | The queue's admin settings: time to accept a turn, time to accept while playing elsewhere, courtesy cooldown, maximum catch-up. Code: `QueueSettings` / `/api/admin/settings/queue`. |
 | **Theme** | Light or dark, chosen by each player for their own device (or following the device). Not part of the branding. |
 | **Installation** | One running copy of the system: one arcade owner's docker compose. There is exactly one arcade per installation (no tenants). | — | DECIDED |
