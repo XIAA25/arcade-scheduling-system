@@ -23,7 +23,7 @@ screen follows it, including the login screen.
 | Primary colour | `#rrggbb`. What players act on: main buttons, "your turn", their status | `#2563eb` (blue) |
 | Secondary colour | `#rrggbb`. Information accents: catch-ups, the player's own row, links | `#5b4bff` (indigo) |
 | Currency name | 1-30 characters, trimmed. Shown after an amount ("300 coins"); see [achievements A-D8](./achievements.md#a-d8--the-currency) | coins |
-| Logo | PNG, JPEG or WebP, at most **5 MB** (it stays in the installation's own database and network), type checked from the file's bytes. **No SVG** (an SVG can carry scripts). Shown in the header, on the login screen and as the tab icon | none |
+| Logo | PNG, JPEG or WebP, at most **5 MB** (it stays in the installation's own database and network), type checked from the file's bytes. **No SVG** (an SVG can carry scripts). Shown in the sidebar, on the login screen and as the tab icon | a pixel alien in the main colour |
 
 - Shades and the text colour on each brand colour are derived (black or white, whichever contrasts more), so any
   colour stays readable.
