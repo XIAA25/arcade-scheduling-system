@@ -34,7 +34,7 @@ screen follows it, including the login screen.
 
 ### S-D4 — Each player picks their theme (DECIDED 2026-12-21, implemented)
 
-Light, dark, or **the same as their device** (the default), from the theme menu in the header. Kept on their
+Light, dark, or **the same as their device** (the default), on their Account page. Kept on their
 device only (`localStorage`); the backend never knows it. The brand colours are the same in both themes.
 
 ### S-D5 — Queue settings are admin settings (DECIDED 2026-12-22, implemented)
@@ -60,7 +60,7 @@ row, table `queue_settings`), which is their only source: the former configurati
 
 ### S-D6 — Join by QR code (DECIDED 2026-12-24, implemented)
 
-"Join by QR code" in the account menu shows a code that opens the dashboard on a phone, with the address under it. It is
+"Join by QR code" on the Account page shows a code that opens the dashboard on a phone, with the address under it. It is
 for everyone, so a player can show it to a friend, and large enough for a TV.
 
 - **The address in it** is the setting "Address for phones", or without one the address the page itself is open on.

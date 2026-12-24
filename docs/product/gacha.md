@@ -101,6 +101,7 @@ spread by the square root of the pull chance.
 - **With 10 or more waiting (a setting), the player can't pull** until they are below it. One big pull or a gift may go
   past the limit: 9 waiting, then a pull of 1,000 that gives 12 more, makes 21.
 - The new item goes live at once, **without approval**, and its creator owns it at once.
+- **Creating is a page of its own** (2026-12-24): the player fills in the item as it will look. Leaving it keeps the creation.
 - **While typing a name, the player is told whether it exists** (2026-12-23), but nothing else about that item. This can
   give away that an item exists. Accepted: it is the only way to prevent doubles, and this is a system for friends.
 - **Nobody is told about a new item** (2026-12-23). Players only see the number of items grow.

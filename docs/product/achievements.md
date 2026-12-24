@@ -95,7 +95,7 @@ leaderboard sorted by achievements and then prestiges.
 - **Where:** the achievements page has two tabs, "Mine" and "Leaderboard"; the second has a choice of three.
 - Choosing a player, on any of them, shows their achievements and their items
   ([G-D9](./gacha.md#g-d9--what-players-see)).
-- **A player's page** (a sheet over the leaderboard) shows, of achievements, what they have now: permanent ones, and the
+- **A player's page** (a popup over the leaderboard) shows, of achievements, what they have now: permanent ones, and the
   repeatable ones of their current run. It shows no totals or progress: those are the player's own, and could hint at a
   secret level.
 
@@ -151,12 +151,13 @@ at startup. A check that fails loses nothing: the next one finds the same plays.
 
 ### A-D10 — What players see
 
-- **Achievements page:** every achievement in one open list, each with its progress, sortable (closest to unlocking,
-  recently unlocked, biggest next reward, name). Nothing is hidden behind a tap. The balance is at the top.
+- **Achievements page** (redesigned 2026-12-24): how far they are towards a prestige, then two sections, "This run" (what a
+  prestige starts over) and "Permanent". Each achievement shows its progress to the next level and what that pays; the
+  levels, and which they have, open with a tap. Each section is sorted on its own (closest to unlocking, recently
+  unlocked, biggest next reward, name). The balance is at the top.
 - **"Any activity" shows one line per activity,** with the progress to the next level ("maimai: 2 of 3 cycles"), not one
   line per level.
-- **The admin's page** is reached from a "Manage" button on the achievements page and from the account menu, not from the
-  header: there is no room for both links.
+- **The admin's page** is in the sidebar, under "Admin"; on a phone, under Account.
 - **An unlock is announced clearly on screen,** naming the achievements unlocked. No Discord message.
   See [A-D12](#a-d12--announcing-an-unlock-decided-2026-12-23).
 - **Without the meta-game:** no menu link; the page's address shows one line and a way to switch it on. Not on the
