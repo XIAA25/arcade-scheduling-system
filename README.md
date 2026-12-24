@@ -47,7 +47,29 @@ docker compose up --build
 - API and Swagger UI: http://localhost:8080/swagger
 - The first admin is created from `ADMIN_USERNAME` / `ADMIN_PASSWORD` in `.env`.
 - Optional: with a `DISCORD_BOT_TOKEN` in `.env`, players can get "it's your turn" as a Discord message.
-- Data lives in the `pgdata` Docker volume. `docker compose down -v` deletes it.
+- Data lives in the `pgdata` Docker volume. `docker compose down -v` deletes it: make a backup first.
+
+## Backup
+
+**Making one:** log in as the admin and choose "Download a backup" under Settings. It is one file with the whole database,
+item images included, and can be made during an event. Two things to know:
+
+- It holds every account, with hashed passwords: keep it private.
+- `.env` is not in it. Keep a copy of that file too.
+
+**Restoring one** replaces everything in the database with what was in it when the backup was made. From the workspace
+root, with the stack running and your own file name in the first line:
+
+```bash
+docker compose cp arcade-backup-2026-12-24-1530.dump db:/tmp/backup.dump
+docker compose stop orchestrator
+docker compose exec db sh /restore-backup.sh /tmp/backup.dump
+docker compose start orchestrator
+```
+
+- If the third line fails, for example on a damaged file, nothing has changed.
+- Use the same version of the ASS as the backup was made with, or a newer one: it updates the database when it starts.
+- Passwords are the ones from the backup, the admin's too.
 
 ## End-to-end test
 
@@ -84,6 +106,16 @@ achievements, the gacha and the dinner poll are covered by the dashboard's tests
 
 It keeps going after a failure and prints a summary. It takes about 5 minutes, ends any running session,
 restarts the backend container once, and leaves the stack resumed with no session running.
+
+### Backup and restore test
+
+```bash
+ALLOW_RESTORE=1 python e2e/backup_e2e.py
+```
+
+Downloads a backup, restores it with the commands above and compares every table. It also tries a damaged file, and
+restoring while the backend runs. It **replaces the whole database**, so it only runs with `ALLOW_RESTORE=1`: set that, and
+the variables under "Test stack", for a test stack only. It takes about half a minute.
 
 ### Test stack
 
