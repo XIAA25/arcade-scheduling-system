@@ -83,6 +83,11 @@ for everyone, so a player can show it to a friend, and large enough for a TV.
 - An end-to-end test (`e2e/backup_e2e.py`) restores a backup and compares every table.
 - Endpoint: `GET /api/admin/backup`.
 
+### S-D8 — Feedback (DECIDED 2026-12-24, implemented)
+
+"Give feedback", at the bottom of the sidebar and on the Account page, opens a new issue in this repository on GitHub, in
+a new tab. Only a link, to keep it simple: writing an issue needs a GitHub account, and issues are public.
+
 ## Inventory of v2 settings (all hard-coded in v2)
 
 Source: v2 `app/config.py` and `app/gacha_config.py`. Each became a **runtime admin
