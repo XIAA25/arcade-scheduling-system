@@ -180,8 +180,9 @@ From the Players page, the admin gives **one player at a time**:
 | Creations of a chosen rarity | 1 to 100 | Added to the bank, also past its limit (G-D4) |
 
 - Not to someone who is banned or has the meta-game off. A gift can't be undone.
-- **The player is told**, in a notice on top of every page: "You got 5 Rare creations". It stays until they close it, on
-  all their devices. Gifts from before this existed are not announced.
+- **The player is told**, in a notice on top of every page: "You got 5 Rare creations". Tapping it lists
+  everything they got. It stays until they open or close it, on all their devices. Gifts from before this existed are not
+  announced.
 - If the admin removes a rarity, the creations of it are lost (G-D3), and so is a notice about them.
 - No button to give something to everyone: with a group of friends, one at a time is quick enough.
 

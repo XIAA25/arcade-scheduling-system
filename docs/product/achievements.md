@@ -174,12 +174,12 @@ at startup. A check that fails loses nothing: the next one finds the same plays.
 
 ### A-D12 — Announcing an unlock (DECIDED 2026-12-23)
 
-- **A notice at the top of every page** names what the player unlocked, what they did for it and what it paid. Not a
-  pop-up: that could cover "It's your turn".
+- **One line at the top of every page** says what the player unlocked and what it paid in all (since 2026-12-24; a box
+  before). Tapping it opens the details: each achievement, what they did for it and what it paid. It never opens by
+  itself: that could cover "It's your turn".
 - **Within a few seconds,** on whatever page is open; otherwise on the next visit.
-- **It stays until the player closes it,** and is then closed on their other devices too
+- **It stays until the player opens or closes it,** and is then gone on their other devices too
   (`achievement_unlock.seen_at`). One that is unlocked while they read it is still announced.
-- **More than three:** the newest three are named, with a link to the achievements page for the rest.
 - **Unlocks from before the notice existed count as seen.**
 - **Without the meta-game:** no notice. What was not closed yet shows again once it is back on.
 
