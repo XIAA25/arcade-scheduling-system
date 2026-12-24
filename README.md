@@ -1,7 +1,7 @@
 # The ASS: Arcade Scheduling System
 
 A queueing system for home arcades: players join activity queues from their phones, and the system
-decides fairly who plays next. Optional meta-games (an extendable gacha, achievements with prestige)
+decides fairly who plays next. Optional meta-games (a gacha that players add their own items to, achievements with prestige)
 and a dinner poll are included. Successor of Queueing-System-v3 (private repository), which followed
 [queueing-system-home-arcade-v2](https://github.com/XIAA25/queueing-system-home-arcade-v2).
 
@@ -67,8 +67,9 @@ starts a fresh session (ending one that is running) and ends it when done.
 python e2e/deep_e2e.py
 ```
 
-Goes through **every feature** in real time (no test clock), with 181 checks:
-- authentication and cookie flags;
+Goes through the accounts, the activities and the queue in real time (no test clock), with almost 200 checks. The
+achievements, the gacha and the dinner poll are covered by the dashboard's tests below.
+- authentication and cookie flags, and which addresses need a login or an admin;
 - activities;
 - sessions;
 - every queue action, seats and the activity switch;
@@ -80,7 +81,7 @@ Goes through **every feature** in real time (no test clock), with 181 checks:
 - the 2-minute timeout across a backend restart;
 - then the stress run above, database invariants and the backend log.
 
-It keeps going after a failure and prints a summary. It takes about 6 minutes, ends any running session,
+It keeps going after a failure and prints a summary. It takes about 5 minutes, ends any running session,
 restarts the backend container once, and leaves the stack resumed with no session running.
 
 ### Test stack
@@ -102,17 +103,13 @@ cd ass-dashboard && npm install && npx playwright install chromium   # once
 BASE_URL=http://localhost:8081 npm run e2e                           # on the test stack
 ```
 
-Drive the dashboard in real browsers (Chromium):
+Drive the dashboard in real browsers (Chromium), with one test per area: accounts and branding, the queue with three
+players and the admin, activities, achievements and prestige, the leaderboards, the gacha, and the dinner poll. Each can run
+on its own; the full list is under "Commands" in the dashboard's [AGENTS.md](ass-dashboard/AGENTS.md).
 
-- **foundation:** login, registration, admin-only screens, logout, staying logged in after the access cookie
-  expires, each player's theme, and the branding (name, both colours, contrast, previews, logo, tab icon, a
-  phone-sized dark login screen);
-- **queue:** three players and the admin through an event: joining, the "your turn" sheet, accepting, Done,
-  skipping, the cooldown message, switching activity, the fixed cards (equal heights, no growth as people join),
-  catch-ups and priority, a player's details, pause, ending the event.
-
-On a real installation they are safe too: they put back the branding they found and switch their activities off,
-and the queue test refuses to run while an event is running.
+On an installation in use they put back the settings they found and switch their activities off, and they refuse to end a
+running event. The dinner test messages real players on Discord, so it refuses to run on http://localhost. Accounts they
+make stay, so the test stack is the better place.
 
 ## Documentation
 

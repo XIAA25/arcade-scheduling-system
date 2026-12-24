@@ -81,15 +81,13 @@ An admin bans a player on the Players page, and can unban them. Accounts are nev
 
 Everyone, admins too, can change their choice later: "Meta-game" in the account menu (`PUT /api/users/me/meta-game`).
 
-- **Off:** no achievement pages, no new unlocks, not on the leaderboard. Nothing is deleted.
-- **On again:** everything is back, and what they played in between counts.
+- **Off:** no achievements or gacha, no new unlocks, no coins, not on the leaderboards. Nothing is deleted.
+- **On again:** everything is back, and what they played in between counts for achievements. The coins for those cycles
+  are never paid ([gacha G-D7](./gacha.md#g-d7--coins-implemented)).
 
-The switch exists; the achievements follow it as they are built
-([steps](./achievements.md#steps)).
+## Changes from v2
 
-## Proposed changes
-
-### Au-P1 — Admin is a role, not the username `admin` (PROPOSED)
+### Au-P1 — Admin is a role, not the username `admin` (DECIDED 2026-12-21, implemented)
 
 v2 treats the user named `admin` (case-insensitive) as admin. For other installations (goal G4), the
 admin should be a role. That also allows more than one admin.

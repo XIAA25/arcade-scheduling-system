@@ -9,8 +9,8 @@
 ### S-D2 — More admin-configurable settings, including UI customisation (DECIDED)
 
 The system must be usable by other home arcade owners (goal G4). Admins get more settings, including
-customising the UI and configuring content such as achievements. The exact list is decided during
-implementation.
+customising the UI and configuring content such as achievements and the gacha. Each setting is described with its
+feature.
 
 ### S-D3 — Branding: name, two colours and logo (DECIDED 2026-12-21, implemented)
 
@@ -60,9 +60,9 @@ row, table `queue_settings`), which is their only source: the former configurati
 
 ## Inventory of v2 settings (all hard-coded in v2)
 
-Source: v2 `app/config.py` and `app/gacha_config.py`. Each item needs a decision: **runtime admin
-setting** (stored in the database, editable in the dashboard) or **deployment setting** (environment
-variable in docker compose).
+Source: v2 `app/config.py` and `app/gacha_config.py`. Each became a **runtime admin
+setting** (stored in the database, editable in the dashboard) or a **deployment setting** (environment
+variable in docker compose), unless the table says otherwise.
 
 | v2 constant | Meaning | Proposed home |
 |-------------|---------|---------------|
@@ -72,12 +72,12 @@ variable in docker compose).
 | `COURTESY_COOLDOWN_SECONDS` | Rejoin cooldown | **Implemented:** admin setting (S-D5) |
 | `GACHA_MINUTES_PER_PULL` | Pull earning rate | Replaced by coins per cycle and the price of a pull ([gacha G-D7](./gacha.md#g-d7--coins-implemented)) |
 | `GACHA_RARITY_WEIGHTS` | Rarity drop weights | Implemented, with the rarities themselves ([gacha G-D3](./gacha.md#g-d3--rarities-and-the-creation-chance)) |
-| Scrap values / pull cost / non-scrappable rarities | Economy | Admin setting |
+| Scrap values / pull cost / non-scrappable rarities | Economy | **Implemented:** what a duplicate pays, per rarity, and the price of a pull ([gacha](./gacha.md)). Every rarity's duplicates are sold |
 | `PRESENCE_ACTIVE_WINDOW_SECONDS` | "Active" window | **Fixed** at 30 minutes; only used for the dinner message ([Di-D3](./dinner.md)) |
 | `DINNER_VOTING_WINDOW_SECONDS`, `DINNER_ORDERING_WINDOW_SECONDS` | Dinner deadlines | **Implemented:** admin settings ([Di-D4](./dinner.md)) |
 | `DINNER_OPTIONS`, `DINNER_RANK_FIELDS` | Restaurants | **Implemented:** managed by the admin on the Dinner page ([Di-D4](./dinner.md)) |
 | `APP_TIMEZONE` | Display timezone | Deployment setting (env) |
-| `BASE_URL` / QR URL | Public URL for QR code | Deployment setting (env) |
+| `BASE_URL` / QR URL | Public URL for QR code | Not built yet, like the QR code itself |
 | `DISCORD_BOT_TOKEN` | Discord bot secret | **Implemented:** Deployment setting (env). **Never** stored in DB settings or committed |
 | `SERVER_PORT` | Port | Deployment setting (env) |
 
@@ -86,14 +86,15 @@ variable in docker compose).
 v3 already stores most of these settings in the database, editable by the admin (`turnTimeoutSeconds`,
 `courtesyCooldownSeconds`, `gachaSecondsPerPull`, `presenceActiveWindowSeconds`, the dinner windows,
 **`appName`**, `crossGameTurnTimeoutSeconds`, the shard configuration, restaurants, games). Its admin can
-also **gift pulls and shards** to a player. These are assumed to stay.
+also **gift pulls and shards** to a player: here coins, free pulls and creations
+([gacha G-D12](./gacha.md#g-d12--gifts-2026-12-23)).
 
-## New in this version (DECIDED in principle, list OPEN)
+## New in this version
 
-- Currency display name ("home-arcade-dollars")
+- Currency display name ("home-arcade-dollars"): **implemented** (S-D3)
 - Achievement definitions, prestige threshold and reward: **implemented** ([achievements A-D4](./achievements.md#a-d4--prestige)). The prestige bonus and its limit are on the Gacha card: **implemented** ([gacha G-D10](./gacha.md#g-d10--prestige-bonus-implemented))
 - UI customisation: **implemented** for name, two colours and logo (S-D3), and each player's theme (S-D4)
-- Gacha items and rarities: **implemented** ([gacha](./gacha.md)). The price of a pull and the limit on waiting creations come with pulling
+- Gacha items and rarities: **implemented** ([gacha](./gacha.md)). The price of a pull and the limit on waiting creations: **implemented**, on the Gacha card
 - **Per-player** preference: the order activities are listed in: **implemented** ([queue Q-D6](./queue.md#q-d6--each-player-chooses-the-order-of-activities-decided-2026-12-21-implemented))
 
 ## Open questions

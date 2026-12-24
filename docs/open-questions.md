@@ -43,13 +43,14 @@
 |---|----------|--------|----------|--------|
 | BR1 | Keep "no `UNIQUE` constraints" strictly, or allow an exception for identity invariants such as usernames? | Users schema | The assistant recommends allowing it for usernames: an application-only check is a race unless it is serialised. Rule kept as written until decided | **Resolved 2026-12-21:** `UNIQUE` allowed for identity invariants ([contract 15.3](../ass-orchestrator/docs/java-contract.md#153-guardrails-kept-from-the-reference-project)) |
 | BR2 | Keep "migrations in a separate PR/branch" on a solo project? | Workflow | — | **Resolved 2026-12-21:** no, migrations ship with their code |
-| BR3 | Java 21 (same as reference project) or 25? | Skeleton | 21 | Proposed |
+| BR3 | Java 21 (same as reference project) or 25? | Skeleton | 21 | **Resolved 2026-12-21:** 21 ([ADR-005](../ass-orchestrator/docs/decisions/ADR-005-reference-conventions.md)) |
 
 ## Product
 
 | # | Question | Blocks | Status |
 |---|----------|--------|--------|
-| P1 | Confirm the v2 behaviours assumed to stay (listed in [vision](./product/vision-and-scope.md#kept-from-v2-unless-decided-otherwise-assumed)): turn timeout, skip, one-activity-at-a-time, cooldown, pause, Discord, presence, password-reset flow, QR code | Several features | **Resolved 2026-12-21:** all kept. Turn offer, skip and one-activity-at-a-time are implemented; cooldown and pause come next; Discord later |
+| P1 | Confirm the v2 behaviours assumed to stay (listed in [vision](./product/vision-and-scope.md#kept-from-v2-decided-2026-12-21)): turn timeout, skip, one-activity-at-a-time, cooldown, pause, Discord, presence, password-reset flow, QR code | Several features | **Resolved 2026-12-21:** all kept. Implemented, except the QR code |
+| P2 | v3's admin could reset the statistics. Does the ASS need that? | Nothing | Open |
 
 ## Queue
 

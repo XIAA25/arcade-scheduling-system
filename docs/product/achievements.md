@@ -2,7 +2,7 @@
 
 > Recorded: 2026-12-21 · Designed and approved: 2026-12-22 · Module: `asso-achievements` · Part of the meta-game: one opt-in covers gacha and achievements. Replaces the idle game.
 >
-> Status: built in steps, see [Steps](#steps). Only the ones marked done exist.
+> Status: all [steps](#steps) are implemented.
 
 ## Purpose
 
@@ -53,8 +53,8 @@ One kind of achievement, with a flag:
 
 ### A-D3 — Rewards
 
-Every level pays a reward in the [currency](#a-d8--the-currency). Hundreds work better than units: the later +1% bonus
-is invisible on a reward of 5.
+Every level pays a reward in the [currency](#a-d8--the-currency). Hundreds work better than units: the prestige bonus was
+first going to be rounded, which would make 1% invisible on a reward of 5.
 
 ### A-D4 — Prestige
 
@@ -130,7 +130,7 @@ name, sentence, activity, date, reward); hiding them in the browser is not enoug
   ([S-D3](./settings-and-admin.md#s-d3--branding-name-two-colours-and-logo-decided-2026-12-21-implemented)); until then
   it is "coins".
 - **It lives in `asso-core`, as a list of transactions** (player, amount, reason); the balance is their sum. The
-  achievements add to it and the gacha will spend from it, without depending on each other. A stored balance would be
+  achievements add to it and the gacha spends from it, without depending on each other. A stored balance would be
   faster, but could not explain itself and could drift from the unlocks.
 
 ### A-D9 — Progress comes from the recorded plays

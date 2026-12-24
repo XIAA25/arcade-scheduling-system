@@ -27,9 +27,9 @@ statements remain valid unless listed below**. Check done on 2026-12-21:
 |------|--------------------|-------------|
 | Queue | Same as v2, plus a **cross-game switch**: a player playing elsewhere is offered a free seat with a 30 s deadline, and accepting ends their current play | Taken over: [queue Q-D9](./queue.md#q-d9--switching-activity-while-playing-decided-2026-12-21-implemented) |
 | Settings | Already stored in the database and admin-editable: turn timeout, cooldown, gacha seconds per pull, presence window, dinner windows, **app name**, cross-game timeout, shard configuration, restaurants, games | Same direction as goal G4; listed in [settings](./settings-and-admin.md) |
-| Admin | Also **gift pulls** and **gift shards** to a user, a separate "stop ordering" for dinner, a stats reset | Assumed to stay; listed in [settings](./settings-and-admin.md) |
+| Admin | Also **gift pulls** and **gift shards** to a user, a separate "stop ordering" for dinner, a stats reset | Gifts: implemented ([gacha G-D12](./gacha.md#g-d12--gifts-2026-12-23)). Dinner: [Di-D2](./dinner.md). The stats reset is not built ([open question P2](../open-questions.md#product)) |
 | Games | Admin creates and **deletes** games | Superseded: activities are never deleted, only switched off (queue Q-D5) |
-| Gacha | **9 rarity tiers**: v2's 8 plus a hidden **F** tier (weight 0.001); about **1,000 characters** defined in code | Listed in [gacha](./gacha.md); matters for the base set |
+| Gacha | **9 rarity tiers**: v2's 8 plus a hidden **F** tier (weight 0.001); about **1,000 characters** defined in code | Superseded: the admin decides the rarities ([gacha G-D3](./gacha.md#g-d3--rarities-and-the-creation-chance)) |
 
 ## Goals
 
@@ -56,25 +56,24 @@ statements remain valid unless listed below**. Check done on 2026-12-21:
 
 | Area | v2 behaviour (v3: same unless stated in [predecessor](#predecessor)) | ASS behaviour | Why | Status |
 |------|-------------|--------------|-----|--------|
-| Queue order | FIFO; skipping keeps your spot only by repeatedly pressing skip | **Fairness queue**: players who played fewer **cycles** this session get priority | Someone who went to socialise should not wait a full extra round of the queue | DECIDED (algorithm OPEN) |
+| Queue order | FIFO; skipping keeps your spot only by repeatedly pressing skip | **Fairness queue**: players who played fewer **cycles** this session get priority | Someone who went to socialise should not wait a full extra round of the queue | DECIDED, implemented |
 | Fairness metric | Play **time** | Number of **cycles** (turns) | Cycles are what players perceive as "a turn" | DECIDED |
 | Activity capacity | One player per game. Multi-seat activities were faked as several "games" (`Stream Seat 1/2/3`) | An activity can have **several simultaneous players** | Real multi-seat games and activities | DECIDED |
 | Admin queue tools | Kick, remove, bump up/down, set playing, add to queue | Kick (from queue or from playing), add to queue, set as playing, **set priority** | Manual reordering is replaced by the fairness rules plus an explicit priority override | DECIDED |
 | Player swap | Players could swap with someone below them | **Removed** | Conflicts with the fairness ordering | DECIDED |
-| Gacha pool | Fixed and hand-curated (images + `gacha_config.py`) | Admin uploads a **base set** (100–300). Players **extend** the pool with their own characters | Curating ~800 characters alone takes too long. A pool built by the friend group is something they own | DECIDED |
+| Gacha pool | Fixed and hand-curated (images + `gacha_config.py`) | The admin adds a **first set** of items. Players add their own with **creations** | Curating ~800 characters alone takes too long. A pool built by the friend group is something they own | DECIDED, implemented |
 | Gacha trading | Two-sided trade flow | **Removed** | Trading let some players grow their collection too fast | DECIDED |
-| Scrapping | Scrap duplicates for shards, buy pulls | **Kept**. Economy values become admin settings | — | DECIDED |
+| Scrapping | Scrap duplicates for shards, buy pulls | **Automatic**: a duplicate is sold at once for coins, and coins buy pulls. The amounts are admin settings | Nobody has to scrap by hand | DECIDED, implemented |
 | Idle game (Crystal Mine) | Mini-game that earned pulls | **Removed** | Very popular, but it pulled people into their phones instead of socialising | DECIDED |
-| Achievements | None | **Permanent** and **repeatable (per run)** achievements, plus **prestige** | Replaces the idle game. Pushes players to try other games, which spreads the queues | DECIDED (details OPEN) |
+| Achievements | None | **Permanent** and **repeatable (per run)** achievements, plus **prestige** | Replaces the idle game. Pushes players to try other games, which spreads the queues | DECIDED, implemented |
 | Dinner poll | Voting + ordering | Same flow, with its weak spots fixed ([Di-D2](./dinner.md)) | — | DECIDED, implemented |
 | Registration | Username + password | Same, plus **one opt-in to the meta-game** (gacha and achievements together) at registration | Not everyone wants the meta-game | DECIDED |
-| Admin identity | Username `admin` (case-insensitive) | Role-based admin | Needed for other installations | PROPOSED |
-| Settings | Python constants in `config.py` | Admin-managed settings stored in the database, including UI customisation | G4 | DECIDED (list OPEN) |
+| Admin identity | Username `admin` (case-insensitive) | Role-based admin | Needed for other installations | DECIDED, implemented |
+| Settings | Python constants in `config.py` | Admin-managed settings stored in the database, including UI customisation | G4 | DECIDED, implemented |
 
-## Kept from v2 unless decided otherwise (ASSUMED)
+## Kept from v2 (DECIDED 2026-12-21)
 
-These v2 features were not mentioned for the ASS. They are assumed to stay. Confirm them before building
-on them (see [open questions](../open-questions.md)):
+All confirmed ([open question P1](../open-questions.md#product)) and implemented, unless the line says otherwise:
 
 - Turn acceptance with a timeout, skip, skip counter
 - "One active activity at a time per player": a player busy on one activity is passed over in other queues but keeps their place
@@ -83,5 +82,6 @@ on them (see [open questions](../open-questions.md)):
 - Optional Discord DM when your turn starts, and for dinner reminders
 - Presence tracking ("active today"), used by the dinner poll
 - Password reset with a code from the admin, ban/unban (no delete)
-- Real-time push of state changes to all connected screens (v2: Server-Sent Events)
-- QR code to join from a phone
+- Screens that follow each change: by polling every 2 seconds instead of v2's push
+  ([AR5](../open-questions.md#architecture))
+- QR code to join from a phone: **not built yet**; confirmed again on 2026-12-24
