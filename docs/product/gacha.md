@@ -55,8 +55,10 @@ One request can pull many times, up to 1,000. The pulls happen one after the oth
 they can afford. The page offers one pull, a number of their choice, or as many as they can afford.
 
 **Every pull is shown with an animation (2026-12-23)** that starts the same and builds up further the rarer it is, so
-its length gives the suspense. Several pulls play one by one. "Skip all" is there at any point and leads to a recap of the
-whole pull, not only of what was left. The stages are in the dashboard's DESIGN.md, under "Gacha".
+its length gives the suspense. Since 2026-12-24 it is a gacha capsule that falls, rocks, leaks light and opens. **Only the
+pull chance decides how far it goes**, in five steps: rarities in the same step share the animation, and differ in the
+colour it opens in. Several pulls play one by one. "Skip all" is there at any point and leads to a recap of the whole pull,
+not only of what was left. The steps and their chances are in the dashboard's DESIGN.md, under "Gacha".
 
 ### G-D3 — Rarities and the creation chance
 
