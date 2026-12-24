@@ -75,8 +75,8 @@ is invisible on a reward of 5.
   The guess of 10-15 cycles per evening is **ASSUMED**: check it after a real event. Every repeatable achievement
   added makes prestige easier, so the settings screen says how many a run offers and warns when that is below the
   threshold.
-- **The permanent bonus comes with the gacha.** The idea: +1% currency when scrapping, per prestige, up to 200
-  prestiges. Until then only the number of prestiges is stored.
+- **The permanent bonus:** duplicates in the gacha pay +1% per prestige, up to 200 prestiges
+  ([gacha G-D10](./gacha.md#g-d10--prestige-bonus-implemented)).
 - **Prestiging first unlocks and pays what the run still had coming,** so a cycle that ended a moment earlier isn't lost.
 - **A player's first run starts with their first play ever.** A repeatable achievement therefore counts all past plays of
   a player who never prestiged, and may let them prestige at once.

@@ -21,7 +21,7 @@ When friends add their own, they own the game.
 | 4 | Creating items from the bank | Implemented |
 | 5 | Gifts: free pulls and creations | Implemented |
 | 6a | Three leaderboards, and other players' collections | Implemented |
-| 6b | The prestige bonus, with decimals | Next |
+| 6b | The prestige bonus, with decimals | Implemented |
 
 ## Decisions
 
@@ -111,7 +111,7 @@ A player has an item or doesn't. A duplicate is sold at once for its rarity's co
 
 - **Pulls must never pay for themselves.** With the defaults, a pull that is always a duplicate returns about 25 coins on
   average, and about 75 with the highest prestige bonus, for a price of 100. The settings page says this average and warns
-  when it reaches the price. The bonus is added to that in step 6b, when it exists.
+  when it reaches the price. It counts the highest prestige bonus too (G-D10).
 
 ### G-D6 — Images are stored in the database (2026-12-21)
 
@@ -151,13 +151,22 @@ numbered, so anyone could look through unseen images: it only serves the logo.
 - Other players' collections, from the leaderboards ([A-D5](./achievements.md#a-d5--leaderboards-changed-2026-12-23)). An item
   they don't have themselves shows only its rarity: **the server leaves out the rest**.
 
-### G-D10 — Prestige bonus
+### G-D10 — Prestige bonus (implemented)
 
-+1% on what duplicates pay, per prestige, up to 200 prestiges. Both numbers become settings.
+Duplicates pay more for every prestige. Two settings, which apply from the next pull:
+
+| Setting | Default | Range |
+|---|---|---|
+| Bonus per prestige | 1% | 0 to 100%, whole numbers |
+| Prestiges that count | 200 | 0 to 1,000; more prestiges add no bonus |
+
+Only what duplicates pay is raised: cycles, achievements, prestiges and gifts are not. The Gacha page tells a player their own
+bonus.
 
 **With decimals, not rounded (2026-12-23):** a duplicate of 5 coins pays 5.05 after one prestige. Rounded, the first nine
 prestiges would give nothing on the most common items. Two decimals are always exact, because what a duplicate pays and
-the bonus in percent are whole numbers. Prices, rewards and gifts stay whole numbers.
+the bonus in percent are whole numbers. Prices, rewards and gifts stay whole numbers. An amount shows decimals only when it has them ("1,200", "1,205.05"), and
+99.95 coins don't pay for a pull of 100.
 
 ### G-D12 — Gifts (2026-12-23)
 

@@ -82,7 +82,7 @@
 | # | Question | Status |
 |---|----------|--------|
 | A1 | Prestige threshold X: global or per achievement set? | **Resolved 2026-12-22:** global, an admin setting, 8 by default ([A-D4](./product/achievements.md#a-d4--prestige)) |
-| A2 | What is the permanent prestige bonus? | **Resolved 2026-12-22:** decided with the gacha; the idea is +1% when scrapping, per prestige, up to 200 ([A-D4](./product/achievements.md#a-d4--prestige)) |
+| A2 | What is the permanent prestige bonus? | **Resolved 2026-12-22:** +1% on what duplicates pay, per prestige, up to 200; both are settings ([gacha G-D10](./product/gacha.md#g-d10--prestige-bonus-implemented)) |
 | A3 | Do permanent achievements give rewards? | **Resolved 2026-12-22:** yes, every level does ([A-D3](./product/achievements.md#a-d3--rewards)) |
 | A4 | Which metrics can conditions use besides cycles per activity? | **Resolved 2026-12-22:** a fixed list ([A-D1](./product/achievements.md#a-d1--the-admin-writes-achievements-as-a-sentence)) |
 | A5 | Retroactive progress when an admin adds an achievement? | **Resolved 2026-12-22:** yes: all-time for permanent ones, since the last prestige for repeatable ones ([A-D2](./product/achievements.md#a-d2--resets-after-prestige)) |
