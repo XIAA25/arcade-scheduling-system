@@ -41,7 +41,7 @@ docker compose up --build
 ```
 
 - **Dashboard:** http://localhost/ on this PC, and `http://<this PC's address>/` on phones on the same network
-  (port `DASHBOARD_PORT` in `.env`, 80 by default). Fill that address in under Settings, and "Join by QR code" in the
+  (port `DASHBOARD_PORT` in `.env`, 80 by default). Fill that address in under Settings, and "Join by QR code" on the
   Account page shows a code phones can scan. The admin brands the dashboard (name, colour, logo) on its Branding
   screen.
 - API and Swagger UI: http://localhost:8080/swagger
