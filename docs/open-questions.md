@@ -49,8 +49,8 @@
 
 | # | Question | Blocks | Status |
 |---|----------|--------|--------|
-| P1 | Confirm the v2 behaviours assumed to stay (listed in [vision](./product/vision-and-scope.md#kept-from-v2-decided-2026-12-21)): turn timeout, skip, one-activity-at-a-time, cooldown, pause, Discord, presence, password-reset flow, QR code | Several features | **Resolved 2026-12-21:** all kept. Implemented, except the QR code |
-| P2 | v3's admin could reset the statistics. Does the ASS need that? | Nothing | Open |
+| P1 | Confirm the v2 behaviours assumed to stay (listed in [vision](./product/vision-and-scope.md#kept-from-v2-decided-2026-12-21)): turn timeout, skip, one-activity-at-a-time, cooldown, pause, Discord, presence, password-reset flow, QR code | Several features | **Resolved 2026-12-21:** all kept. Implemented |
+| P2 | v3's admin could reset the statistics. Does the ASS need that? | Nothing | **Resolved 2026-12-24:** no. Achievements and leaderboards are calculated from the recorded plays, so a reset would break them |
 
 ## Queue
 

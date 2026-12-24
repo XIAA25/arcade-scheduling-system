@@ -58,6 +58,18 @@ row, table `queue_settings`), which is their only source: the former configurati
   the real values.
 - Endpoints (admin only): `GET` and `PUT /api/admin/settings/queue`.
 
+### S-D6 — Join by QR code (DECIDED 2026-12-24, implemented)
+
+"Join by QR code" in the account menu shows a code that opens the dashboard on a phone, with the address under it. It is
+for everyone, so a player can show it to a friend, and large enough for a TV.
+
+- **The address in it** is the setting "Address for phones", or without one the address the page itself is open on.
+- **Never localhost:** on a phone, that is the phone itself. The page then shows a warning instead of a code, and the
+  setting refuses it.
+- The setting keeps only `http` or `https`, the host and the port; `http://` is added when it is missing. It is stored with
+  the branding (`player_address`) but saved on its own: `PUT /api/admin/branding/player-address`.
+- **The code is drawn in the browser** (library `uqr`), so it needs no internet.
+
 ## Inventory of v2 settings (all hard-coded in v2)
 
 Source: v2 `app/config.py` and `app/gacha_config.py`. Each became a **runtime admin
@@ -77,7 +89,7 @@ variable in docker compose), unless the table says otherwise.
 | `DINNER_VOTING_WINDOW_SECONDS`, `DINNER_ORDERING_WINDOW_SECONDS` | Dinner deadlines | **Implemented:** admin settings ([Di-D4](./dinner.md)) |
 | `DINNER_OPTIONS`, `DINNER_RANK_FIELDS` | Restaurants | **Implemented:** managed by the admin on the Dinner page ([Di-D4](./dinner.md)) |
 | `APP_TIMEZONE` | Display timezone | Deployment setting (env) |
-| `BASE_URL` / QR URL | Public URL for QR code | Not built yet, like the QR code itself |
+| `BASE_URL` / QR URL | Public URL for QR code | **Implemented:** admin setting (S-D6) |
 | `DISCORD_BOT_TOKEN` | Discord bot secret | **Implemented:** Deployment setting (env). **Never** stored in DB settings or committed |
 | `SERVER_PORT` | Port | Deployment setting (env) |
 
