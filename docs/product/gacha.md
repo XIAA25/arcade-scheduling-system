@@ -161,7 +161,7 @@ Duplicates pay more for every prestige. Two settings, which apply from the next 
 | Prestiges that count | 200 | 0 to 1,000; more prestiges add no bonus |
 
 Only what duplicates pay is raised: cycles, achievements, prestiges and gifts are not. The Gacha page tells a player their own
-bonus.
+bonus, and the prestige confirmation says what it becomes, unless it no longer grows (2026-12-24).
 
 **With decimals, not rounded (2026-12-23):** a duplicate of 5 coins pays 5.05 after one prestige. Rounded, the first nine
 prestiges would give nothing on the most common items. Two decimals are always exact, because what a duplicate pays and
