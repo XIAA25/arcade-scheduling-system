@@ -101,6 +101,7 @@ spread by the square root of the pull chance.
 - **With 10 or more waiting (a setting), the player can't pull** until they are below it. One big pull or a gift may go
   past the limit: 9 waiting, then a pull of 1,000 that gives 12 more, makes 21.
 - The new item goes live at once, **without approval**, and its creator owns it at once.
+- **Creating is a page of its own** (2026-12-24): the player fills in the item as it will look. Leaving it keeps the creation.
 - **While typing a name, the player is told whether it exists** (2026-12-23), but nothing else about that item. This can
   give away that an item exists. Accepted: it is the only way to prevent doubles, and this is a system for friends.
 - **Nobody is told about a new item** (2026-12-23). Players only see the number of items grow.
@@ -179,8 +180,9 @@ From the Players page, the admin gives **one player at a time**:
 | Creations of a chosen rarity | 1 to 100 | Added to the bank, also past its limit (G-D4) |
 
 - Not to someone who is banned or has the meta-game off. A gift can't be undone.
-- **The player is told**, in a notice on top of every page: "You got 5 Rare creations". It stays until they close it, on
-  all their devices. Gifts from before this existed are not announced.
+- **The player is told**, in a notice on top of every page: "You got 5 Rare creations". Tapping it lists
+  everything they got. It stays until they open or close it, on all their devices. Gifts from before this existed are not
+  announced.
 - If the admin removes a rarity, the creations of it are lost (G-D3), and so is a notice about them.
 - No button to give something to everyone: with a group of friends, one at a time is quick enough.
 

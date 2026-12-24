@@ -267,25 +267,25 @@ player may jump ahead of someone on several joins.
 stopping just before the minimum keeps a low count. The minimum exists for mistakes; among friends the admin
 kick covers abuse.
 
-### Q-D14 — Queue screens (DECIDED 2026-12-21, redesigned 2026-12-21, implemented)
+### Q-D14 — Queue screens (DECIDED 2026-12-21, redesigned 2026-12-24)
 
 The dashboard's home screen is the board. Its look and rules are `ass-dashboard/DESIGN.md` (approved from
 mockups); the product decisions are:
 
-- **One card per activity that is on**, in the player's own order (Q-D6),
-  always with the same structure: the activity and its seats (dots), who plays with the time played (and who holds
-  an offer, with its countdown), the **next three** in line, one button. The card does not grow as people join:
-  the full queue opens in a sheet.
+- **One row per activity that is on**, in the player's own order (Q-D6), always with the same structure and height: the
+  activity, who plays with the time played (or who holds an offer, or the free seats), the queue on one line, one action.
+  A long queue never wraps or grows the row: the player always sees themself with their real position, and "+9" counts
+  who is not shown. Tapping the row opens the full queue in a popup.
 - **On the board, only what changes a player's place**: "Caught up" and "Priority" chips. **Cycles tonight,
-  forgiven cycles, catch-ups and skipped turns** are in the player's details (tap a player in the queue sheet):
+  forgiven cycles, catch-ups and skipped turns** are in the player's details (tap a player in the queue popup):
   numbers only.
-- **"How is the order decided?"** in the queue sheet explains the rule in four lines, with the maximum catch-up
+- **"How is the order decided?"** in the queue popup explains the rule in four lines, with the maximum catch-up
   the board reports. Forgiven cycles are presented as what they are for the player: counted as played, so lost.
-- **The status block shows one place**: the turn offer, else the activity being played, else the best place in
-  line; the other queues the player is in follow as small chips. Same size with one queue or four.
+- **The status at the top shows one place**: the turn offer, else the activity being played, else the best place in
+  line. In the other queues, the player finds themself in bold in the rows.
 - **Buttons offer only what the player can do now**: Join the queue, Leave the queue, Accept my turn, Done
   playing. **Done asks for confirmation** (it ends the play and frees the seat); Leave does not.
-- **"Your turn" sheet** while the player holds an offer: a countdown ring, Accept my turn and Skip this turn, and
+- **"Your turn" popup** while the player holds an offer: a countdown, Accept my turn and Skip this turn, and
   "You are playing wacca: accepting ends that play" for a cross-activity offer. The phone vibrates once per offer
   where supported (Android), and the tab title flashes "Your turn!". Sound is later: browsers block it until the
   user has tapped the page.
@@ -294,7 +294,7 @@ mockups); the product decisions are:
 - **The admin runs the event from the same screen**: an event bar (running since, players in queues) to start
   the event, pause and resume the queues, and end the event (confirmed). On screen it is an **event**, never an
   "evening": it may be an afternoon.
-- **The admin acts on players in the queue sheet** (decided 2026-12-22): a player's details hold the actions of Q-D4,
+- **The admin acts on players in the queue popup** (decided 2026-12-22): a player's details hold the actions of Q-D4,
   worded Put first (prioritize), Set playing, Remove from the queue and End their play (both kick). Removing and
   ending a play ask first: the player loses their place, and adding them again may not restore it. "Add a player"
   opens a picker with every account and where they are now.
@@ -314,7 +314,7 @@ also reaches a locked phone: *"It's your turn on maimai! You have 2 minutes to a
 
 - **Set up as in v3**: one deployment setting (`DISCORD_BOT_TOKEN`), and each player pastes their own Discord user ID.
   Without a token no messages are sent and players do not see the option.
-- **In the account menu** ("Discord messages"). Only the player can read their ID, not even the admin.
+- **On the Account page** ("Discord messages"). Only the player can read their ID, not even the admin.
 - **Not sent** when a player's own join gets them the turn at once: they are looking at the page. A player the admin
   adds does get it.
 - **Never in the way of the queue**: sent in the background after the turn is saved. A failed message is logged and not

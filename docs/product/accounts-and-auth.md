@@ -51,7 +51,7 @@ exists.
 
 ### Au-D5 — Passwords (DECIDED 2026-12-22, implemented)
 
-- **Changing it:** a player, with their current password and the new one typed twice (account menu).
+- **Changing it:** a player, with their current password and the new one typed twice (on the Account page).
 - **Forgotten:** the player asks the admin **in person**, which is what proves who they are. The admin creates a **reset
   code** on the Players page and sends it privately. The player enters it under "Forgot your password?" with a new
   password, and is logged in.
@@ -79,7 +79,7 @@ An admin bans a player on the Players page, and can unban them. Accounts are nev
 
 ### Au-D7 — Switching the meta-game on or off (DECIDED 2026-12-22, implemented)
 
-Everyone, admins too, can change their choice later: "Meta-game" in the account menu (`PUT /api/users/me/meta-game`).
+Everyone, admins too, can change their choice later: "Meta-game" on the Account page (`PUT /api/users/me/meta-game`).
 
 - **Off:** no achievements or gacha, no new unlocks, no coins, not on the leaderboards. Nothing is deleted.
 - **On again:** everything is back, and what they played in between counts for achievements. The coins for those cycles
