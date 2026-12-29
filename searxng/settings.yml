@@ -14,6 +14,9 @@ engines:
   # Ours, because SearXNG's doesn't tell Bing the safe search level.
   - name: bing images
     engine: bing_images_safesearch
+  # Ours, because it has no safe search: left out of a strict one.
+  - name: wikicommons.images
+    engine: wikicommons_safesearch
 
 server:
   # SearXNG refuses to start with its default value. It protects nothing here: nobody outside Docker can reach it.

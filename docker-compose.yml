@@ -58,6 +58,7 @@ services:
     volumes:
       - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
       - ./searxng/bing_images_safesearch.py:/usr/local/searxng/searx/engines/bing_images_safesearch.py:ro
+      - ./searxng/wikicommons_safesearch.py:/usr/local/searxng/searx/engines/wikicommons_safesearch.py:ro
     restart: unless-stopped
 
 volumes:
