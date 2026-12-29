@@ -59,6 +59,7 @@ new word, add it here first.
 | **Gift** | What the admin gives one player: currency, free pulls or creations. The player gets a notice. Code: `Gift` / table `gacha_gift`. |
 | **Creation** | The right to create one item of a rarity, from a pull or given by the admin. Called "extend" before 2026-12-23. |
 | **Bank** | A player's waiting creations. |
+| **Picture suggestion** | A picture found on the web with an item's name, to choose from while making the item. Code: `PictureSuggestion`. |
 | **Author** | Who created an item from a creation. An item added by the admin has none. |
 | **Discovered** | An item that at least one player owns. |
 | **Collection** | The items a player owns. Each at most once. |

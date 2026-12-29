@@ -1,0 +1,37 @@
+# SearXNG finds pictures on the web for new gacha items (docs/product/gacha.md, G-D13). Only the backend can reach it.
+# What is not set here has SearXNG's default value.
+use_default_settings:
+  engines:
+    # Only what is used: the others would start too. DuckDuckGo and Brave are left out: when tried on 2026-12-29 the first
+    # gave errors and the second refused after a few searches.
+    keep_only:
+      - bing images
+      - google cse images
+      - pinterest
+      - wikicommons.images
+
+engines:
+  # Ours, because SearXNG's doesn't tell Bing the safe search level.
+  - name: bing images
+    engine: bing_images_safesearch
+  # Ours, because it has no safe search: left out of a strict one.
+  - name: wikicommons.images
+    engine: wikicommons_safesearch
+
+server:
+  # SearXNG refuses to start with its default value. It protects nothing here: nobody outside Docker can reach it.
+  secret_key: "only-reachable-by-the-backend"
+  # Limits visitors of a public SearXNG.
+  limiter: false
+
+search:
+  # The strictest. The backend sends the level with every search (Settings, Gacha); this is for a search without one.
+  safe_search: 2
+  # The backend reads json.
+  formats:
+    - html
+    - json
+
+outgoing:
+  # Seconds. The default of 3 cuts off most engines at the first search.
+  request_timeout: 8.0

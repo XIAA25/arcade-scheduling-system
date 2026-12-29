@@ -39,6 +39,7 @@ jobs:
             echo "ADMIN_USERNAME=admin"
             echo "DISCORD_BOT_TOKEN=test-stack"
             echo "DISCORD_API_URL=http://discord.invalid"
+            echo "PICTURE_SEARCH_URL="
             echo "ADMIN_PASSWORD=$(openssl rand -hex 16)"
           } > .env
 

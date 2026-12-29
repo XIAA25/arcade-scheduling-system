@@ -1,4 +1,4 @@
-# Starts the database, the backend and the dashboard. Players open the dashboard: http://<this PC's address>/
+# Starts the database, the backend, the dashboard and the picture search. Players open the dashboard: http://<this PC's address>/
 # (port DASHBOARD_PORT, 80 by default). The dashboard forwards /api to the backend, so the browser sees one origin.
 # Configuration comes from .env (copy .env.example). Compose refuses to start while a required value is missing.
 services:
@@ -36,6 +36,8 @@ services:
       DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
       # Only set by tests, so that they never reach the real Discord
       DISCORD_API_URL: ${DISCORD_API_URL:-https://discord.com/api/v10}
+      # Set but empty switches it off. The backend doesn't wait for it: without it, players choose their own picture.
+      PICTURE_SEARCH_URL: ${PICTURE_SEARCH_URL-http://searxng:8080}
     ports:
       # Swagger UI and direct API access for development: http://localhost:8080/swagger
       - "8080:8080"
@@ -47,6 +49,16 @@ services:
       - orchestrator
     ports:
       - "${DASHBOARD_PORT:-80}:8080"
+    restart: unless-stopped
+
+  # Finds pictures on the web for new gacha items. No ports: only the backend can reach it.
+  searxng:
+    # Search engines change, and an old version then finds less: when suggestions stay away, take a newer one.
+    image: searxng/searxng:2026.12.29-520f91eae
+    volumes:
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+      - ./searxng/bing_images_safesearch.py:/usr/local/searxng/searx/engines/bing_images_safesearch.py:ro
+      - ./searxng/wikicommons_safesearch.py:/usr/local/searxng/searx/engines/wikicommons_safesearch.py:ro
     restart: unless-stopped
 
 volumes:
