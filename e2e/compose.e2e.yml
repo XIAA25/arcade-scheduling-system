@@ -11,6 +11,8 @@ services:
     environment:
       DISCORD_BOT_TOKEN: test-stack
       DISCORD_API_URL: http://discord.invalid
+      # Nor does it search the web.
+      PICTURE_SEARCH_URL: ''
     ports: !override
       - "18080:8080"
   dashboard:

@@ -22,6 +22,8 @@ When friends add their own, they own the game.
 | 5 | Gifts: free pulls and creations | Implemented |
 | 6a | Three leaderboards, and other players' collections | Implemented |
 | 6b | The prestige bonus, with decimals | Implemented |
+| 7a | Pictures from the web to choose from: the search (G-D13) | Implemented |
+| 7b | The same, on the pages where an item is made | Not yet |
 
 ## Decisions
 
@@ -187,6 +189,29 @@ From the Players page, the admin gives **one player at a time**:
   announced.
 - If the admin removes a rarity, the creations of it are lost (G-D3), and so is a notice about them.
 - No button to give something to everyone: with a group of friends, one at a time is quick enough.
+
+### G-D13 — Pictures from the web to choose from (2026-12-29)
+
+**Why:** finding a picture, saving it and uploading it is the most work of making an item.
+
+- Whoever types an item's name gets **six pictures** found on the web with that name. "Other pictures" shows the next six.
+- **The player picks**: nothing is chosen for them, because a name can mean several things. Their own picture stays possible.
+- A picture that was picked or uploaded stays when the name changes: only the suggestions are new.
+- The admin gets the same when adding an item. When editing one, only after changing its name.
+- **Licences don't matter** (Guillaume): the arcade is for private use. No picture is made by AI on purpose, but a search can
+  find one: the player judges.
+- **It may fail.** Search engines can refuse, and sites can keep a picture to themselves. Such a picture is skipped, and without
+  any the page works as before.
+
+**How:** [SearXNG](https://docs.searxng.org/), an open-source search engine in a container of its own, asks Bing, Google, Pinterest and
+Wikimedia Commons. It needs no account, no key and no payment card. The names go to those search engines; an empty
+`PICTURE_SEARCH_URL` in `.env` switches it off. Safe search is at its strictest.
+
+The browser only gets random ids: the server keeps the web addresses, downloads a picture itself, and never from an address
+inside the arcade's own network. A picked picture is then uploaded like any other, so G-D6 applies to it.
+
+Alternatives: a character database (AniList) knows no "Potato" and has small pictures, open collections (Wikipedia, Openverse)
+lack most game and anime art, and paid search services want a payment card or run out.
 
 ### G-D11 — Trading removed (2026-12-21)
 

@@ -47,6 +47,8 @@ docker compose up --build
 - API and Swagger UI: http://localhost:8080/swagger
 - The first admin is created from `ADMIN_USERNAME` / `ADMIN_PASSWORD` in `.env`.
 - Optional: with a `DISCORD_BOT_TOKEN` in `.env`, players can get "it's your turn" as a Discord message.
+- While making a gacha item, players can choose from pictures found on the web, by a SearXNG container. The names they type go
+  to search engines; an empty `PICTURE_SEARCH_URL=` in `.env` switches that off.
 - Data lives in the `pgdata` Docker volume. `docker compose down -v` deletes it: make a backup first.
 
 ## Backup
