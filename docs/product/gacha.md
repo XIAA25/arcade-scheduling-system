@@ -23,7 +23,7 @@ When friends add their own, they own the game.
 | 6a | Three leaderboards, and other players' collections | Implemented |
 | 6b | The prestige bonus, with decimals | Implemented |
 | 7a | Pictures from the web to choose from: the search (G-D13) | Implemented |
-| 7b | The same, on the pages where an item is made | Not yet |
+| 7b | The same, on the pages where an item is made | Implemented |
 
 ## Decisions
 
