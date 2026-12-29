@@ -10,6 +10,11 @@ use_default_settings:
       - pinterest
       - wikicommons.images
 
+engines:
+  # Ours, because SearXNG's doesn't tell Bing the safe search level.
+  - name: bing images
+    engine: bing_images_safesearch
+
 server:
   # SearXNG refuses to start with its default value. It protects nothing here: nobody outside Docker can reach it.
   secret_key: "only-reachable-by-the-backend"
@@ -17,7 +22,7 @@ server:
   limiter: false
 
 search:
-  # The strictest: everyone at the arcade can see what a player picks.
+  # The strictest. The backend sends the level with every search (Settings, Gacha); this is for a search without one.
   safe_search: 2
   # The backend reads json.
   formats:
