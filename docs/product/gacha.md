@@ -197,6 +197,8 @@ From the Players page, the admin gives **one player at a time**:
 - Whoever types an item's name gets **six pictures** found on the web with that name. "Other pictures" shows the next six.
 - **The player picks**: nothing is chosen for them, because a name can mean several things. Their own picture stays possible.
 - A picture that was picked or uploaded stays when the name changes: only the suggestions are new.
+- **They choose the square**: a chosen picture, also an uploaded one, can be dragged and zoomed up to 3 times (2026-12-29). Only
+  that square is stored, so another part needs the picture again.
 - The admin gets the same when adding an item. When editing one, only after changing its name.
 - **Licences don't matter** (Guillaume): the arcade is for private use. No picture is made by AI on purpose, but a search can
   find one: the player judges.
@@ -208,7 +210,8 @@ Wikimedia Commons. It needs no account, no key and no payment card. The names go
 `PICTURE_SEARCH_URL` in `.env` switches it off. Safe search is at its strictest.
 
 The browser only gets random ids: the server keeps the web addresses, downloads a picture itself, and never from an address
-inside the arcade's own network. A picked picture is then uploaded like any other, so G-D6 applies to it.
+inside the arcade's own network. The browser gets it at 1600 pixels at most, twice what is stored, so zooming in stays sharp for
+longer. It cuts out the square and uploads that like any other picture, so G-D6 applies to it.
 
 Alternatives: a character database (AniList) knows no "Potato" and has small pictures, open collections (Wikipedia, Openverse)
 lack most game and anime art, and paid search services want a payment card or run out.
