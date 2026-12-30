@@ -24,6 +24,7 @@ When friends add their own, they own the game.
 | 6b | The prestige bonus, with decimals | Implemented |
 | 7a | Pictures from the web to choose from: the search (G-D13) | Implemented |
 | 7b | The same, on the pages where an item is made | Implemented |
+| 8 | The ideal number of items per rarity, and the pulls it takes to get everything (G-D14) | Implemented |
 
 ## Decisions
 
@@ -75,9 +76,12 @@ to exactly 100%.
 - **Effect**, one per rarity, from a list fixed in code: none, **shine** (a streak of light now and then), **glow** (a soft
   pulse in its colour) or **rainbow** (shifting colours instead of its own). Shown on the rarity's name and around an
   item's image.
+- **Ideal number of items (2026-12-30):** the page advises how many items each rarity should have, so that every rarity takes
+  as long to complete. See [G-D14](#g-d14--ideal-number-of-items-2026-12-30).
 
 These eleven are what an installation starts with. "Items to start with" is only advice for the first set: 300 items,
-spread by the square root of the pull chance.
+spread by the square root of the pull chance. The page's ideal numbers follow another rule (G-D14) and are higher for the
+common rarities.
 
 | Rarity | Pull chance | Items to start with | Maximum creation chance | Coins for a duplicate | Effect |
 |---|---|---|---|---|---|
@@ -222,6 +226,29 @@ longer. It cuts out the square and uploads that like any other picture, so G-D6 
 
 Alternatives: a character database (AniList) knows no "Potato" and has small pictures, open collections (Wikipedia, Openverse)
 lack most game and anime art, and paid search services want a payment card or run out.
+
+### G-D14 — Ideal number of items (2026-12-30)
+
+**Why:** with too few common items, players have them all long before the rare ones; with too many, they never finish them.
+
+**Every rarity should take as long to complete.** The "Change the rarities" page shows, beside the items each rarity has, how
+many it would need for that. It is advice: nothing enforces it, and nothing is stored.
+
+- **Based on the rarest rarity that has an item**: the lowest chance to get an item, whatever the order of the list. That one keeps
+  its number, the others follow.
+- **Or on a planned number** for the rarest rarity of all, typed on the page to try it out. It isn't saved.
+- **Why both:** the rarest rarity weighs heavily. With the defaults, 396 common items are ideal while Godslayer (5 items) is the
+  rarest; the first transcendental makes that 70, the second 176. A player can cause that with a creation.
+- **Pulls to complete a rarity** with n items: n × (1 + 1/2 + ... + 1/n) ÷ the chance to get an item of it. The sum is the
+  effect of duplicates: the last missing item takes n times as many pulls as the first.
+- **Creations count as pulls without an item**, at the rarity's maximum chance, as if every item was found. So the
+  numbers of pulls are slightly high.
+- **Pulls to get every item**, with the items there are now and with the ideal numbers: about 10,400 and 14,600 with the defaults.
+  Rarities fill up side by side, so it is neither the sum of the rarities nor the longest one.
+- All of it is an average for one player who starts with nothing, and ignores items added on the way. A rarity whose items
+  can't be pulled (a chance of 0%) shows "–" and is left out.
+
+The dashboard computes it (`src/gacha/completion.ts`), because it follows what the admin types before saving.
 
 ### G-D11 — Trading removed (2026-12-21)
 
