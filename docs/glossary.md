@@ -54,6 +54,7 @@ new word, add it here first.
 | **Item** | What players collect: a name, an image, a description and a rarity. Called "character" in v2. |
 | **Pool** | All items that exist on the installation. |
 | **Rarity** | A tier of the gacha, set by the admin: a name, a colour with an effect, a pull chance, a maximum creation chance and what a duplicate pays. An installation starts with eleven, from common to transcendental. |
+| **Ideal number** | How many items a rarity needs to take as long to complete as the rarest one with an item, or with a planned number. Advice for the admin. Code: `idealNumbers`. |
 | **Pull** | One gacha draw: roll a rarity, then an existing item or a **creation**. |
 | **Free pull** | A pull the player doesn't pay for, given by the admin. Used before the currency. Code: `freePulls` / table `gacha_free_pull`. |
 | **Gift** | What the admin gives one player: currency, free pulls or creations. The player gets a notice. Code: `Gift` / table `gacha_gift`. |
